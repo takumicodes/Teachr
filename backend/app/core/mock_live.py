@@ -106,9 +106,25 @@ class MockLiveSession:
                 "of four nucleotide bases: Adenine, Thymine, Guanine, and Cytosine."
             )
             cue = "3D rotating DNA double helix unzipping animation"
+        elif "rutherford" in lower_q or "gold foil" in lower_q:
+            answer = (
+                "[DIAGRAM: rutherford] In 1911, Ernest Rutherford directed a beam of alpha particles at a thin gold foil. "
+                "While most particles passed straight through empty space undeflected, a tiny fraction deflected at sharp angles "
+                "or bounced backward. This groundbreaking experiment proved that the atom's mass and positive charge are concentrated "
+                "in a tiny, dense central core: the atomic nucleus!"
+            )
+            cue = "3D Rutherford Gold Foil Alpha Particle Scattering"
+        elif "covalent" in lower_q or "bond" in lower_q or "atomicity" in lower_q or "molecule" in lower_q:
+            answer = (
+                "[DIAGRAM: covalent] Atomicity measures the total number of atoms in a molecule! "
+                "In a covalent bond, atoms share pairs of valence electrons to achieve stable full octet shells. "
+                "For example, oxygen gas O2 is a diatomic molecule (atomicity = 2) with a double bond, while water H2O "
+                "is a polyatomic molecule (atomicity = 3) where oxygen shares single bonds with two hydrogen atoms."
+            )
+            cue = "3D Covalent Molecule and Shared Electron Pairs"
         elif "atom" in lower_q or "electron" in lower_q:
             answer = (
-                "An atom consists of a dense central nucleus with protons and neutrons, surrounded "
+                "[DIAGRAM: atom] An atom consists of a dense central nucleus with protons and neutrons, surrounded "
                 "by an electron cloud arranged in discrete quantum energy orbitals."
             )
             cue = "3D Bohr and quantum electron orbital probability cloud animation"

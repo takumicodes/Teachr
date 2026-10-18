@@ -47,3 +47,20 @@ def test_extract_diagram_arbitrary_topic():
     assert cue2 is not None
     assert "electric motor" in cue2["topic"]
 
+
+def test_extract_rutherford_and_covalent():
+    cue_ruth = extract_diagram_cue("explain rutherford atomic model")
+    assert cue_ruth is not None
+    assert cue_ruth["topic"] == "rutherford"
+
+    cue_cov = extract_diagram_cue("Explain the formation of covalent bond")
+    assert cue_cov is not None
+    assert cue_cov["topic"] == "covalent"
+
+
+def test_extract_diagram_with_last_topic():
+    # When user says "Generate the diagram for it. I can't see." with last_topic="atomicity"
+    cue = extract_diagram_cue("Generate the diagram for it. I can't see.", last_topic="atomicity")
+    assert cue is not None
+    assert cue["topic"] == "atomicity"
+

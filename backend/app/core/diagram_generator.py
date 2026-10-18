@@ -344,7 +344,205 @@ def generate_accurate_scientific_svg(topic: str, query: str = "") -> Dict[str, A
             "svg": svg,
         }
 
-    # 7. GENERAL / DYNAMIC PROCESS FOR ANY TOPIC
+    # 7. RUTHERFORD ATOMIC MODEL & GOLD FOIL EXPERIMENT
+    elif any(k in lower for k in ["rutherford", "gold foil", "alpha particle", "scattering", "atomic model"]):
+        svg = """<svg viewBox="0 0 520 360" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-alpha" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-deflect" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+  <rect x="10" y="10" width="500" height="340" rx="14" fill="#060911" stroke="#1e293b" stroke-width="2"/>
+  
+  <text x="30" y="38" fill="#38bdf8" font-size="15" font-weight="800">Rutherford's Gold Foil Experiment (1911)</text>
+  <text x="30" y="55" fill="#94a3b8" font-size="11">Discovery of the dense, positive atomic nucleus</text>
+
+  <!-- Alpha Particle Emitter (Lead Box on Left) -->
+  <g transform="translate(60, 170)">
+    <rect x="-30" y="-30" width="60" height="60" rx="6" fill="#334155" stroke="#64748b" stroke-width="2"/>
+    <rect x="20" y="-8" width="15" height="16" fill="#0f172a"/>
+    <circle cx="0" cy="0" r="12" fill="#fbbf24"/>
+    <text x="0" y="4" text-anchor="middle" fill="#000" font-size="12" font-weight="900">α</text>
+    <text x="0" y="45" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700">Alpha Emitter</text>
+    <text x="0" y="58" text-anchor="middle" fill="#94a3b8" font-size="9">(He²⁺ particles)</text>
+  </g>
+
+  <!-- Circular ZnS Fluorescent Detector Screen -->
+  <path d="M 270 70 A 130 130 0 1 1 270 290" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="8 4"/>
+  <text x="420" y="80" fill="#10b981" font-size="10" font-weight="700">Circular ZnS Screen</text>
+
+  <!-- Thin Gold Foil (Target in Center) -->
+  <g transform="translate(250, 170)">
+    <rect x="-6" y="-85" width="12" height="170" rx="2" fill="#eab308" stroke="#fef08a" stroke-width="1.5"/>
+    <text x="0" y="-95" text-anchor="middle" fill="#facc15" font-size="11" font-weight="800">Gold Foil (Au)</text>
+    
+    <!-- Gold Atoms & Nuclei Zoom -->
+    <circle cx="0" cy="-45" r="16" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2"/>
+    <circle cx="0" cy="-45" r="4" fill="#f43f5e"/>
+    <circle cx="0" cy="0" r="16" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2"/>
+    <circle cx="0" cy="0" r="4.5" fill="#f43f5e"/>
+    <circle cx="0" cy="45" r="16" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2"/>
+    <circle cx="0" cy="45" r="4" fill="#f43f5e"/>
+    <text x="18" y="4" fill="#f43f5e" font-size="9" font-weight="700">+ Nucleus</text>
+  </g>
+
+  <!-- Alpha Particle Beams -->
+  <!-- 1. Straight-through (99.9% pass undeflected -> mostly empty space) -->
+  <line x1="95" y1="145" x2="400" y2="145" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-alpha)"/>
+  <line x1="95" y1="195" x2="400" y2="195" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-alpha)"/>
+  <text x="408" y="148" fill="#38bdf8" font-size="10">Undeflected (Empty Space)</text>
+
+  <!-- 2. Moderate Deflection (passes near positive nucleus) -->
+  <path d="M 95 160 L 246 160 Q 256 160 270 140 L 375 75" fill="none" stroke="#f43f5e" stroke-width="2.5" marker-end="url(#arr-deflect)"/>
+  <text x="350" y="65" fill="#f43f5e" font-size="10">Small Deflection (Repulsion)</text>
+
+  <!-- 3. Severe Back-Scattering (direct hit on dense positive nucleus) -->
+  <path d="M 95 170 L 243 170 Q 250 170 240 185 L 170 240" fill="none" stroke="#ef4444" stroke-width="3" marker-end="url(#arr-deflect)"/>
+  <text x="165" y="260" fill="#ef4444" font-size="10" font-weight="800">Back-scatter (>90°)</text>
+
+  <!-- Bottom Principle Card -->
+  <rect x="25" y="308" width="470" height="36" rx="6" fill="#1e293b"/>
+  <text x="260" y="323" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Atom is Mostly Empty Space with a Tiny, Extremely Dense Positive Nucleus</text>
+  <text x="260" y="337" text-anchor="middle" fill="#94a3b8" font-size="10">Scattering rate N(θ) ∝ 1 / sin⁴(θ/2) | Back-scattering proves mass is concentrated</text>
+</svg>"""
+        return {
+            "topic": topic,
+            "title": "Rutherford Atomic Model: Gold Foil Alpha Scattering",
+            "formula": "Scattering Probability: N(θ) ∝ 1 / sin⁴(θ/2)",
+            "description": "When alpha particles were fired at thin gold foil, most passed straight through (proving atoms are mostly empty space), but ~1 in 8,000 deflected sharply or bounced backward, discovering the compact, heavy, positively charged nucleus.",
+            "svg": svg,
+        }
+
+    # 8. COVALENT BONDING & ATOMICITY (MOLECULES)
+    elif any(k in lower for k in ["covalent", "atomicity", "molecule", "diatomic", "polyatomic", "bond"]):
+        svg = """<svg viewBox="0 0 520 360" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10" y="10" width="500" height="340" rx="14" fill="#060911" stroke="#1e293b" stroke-width="2"/>
+  <text x="260" y="36" text-anchor="middle" fill="#38bdf8" font-size="15" font-weight="800">Covalent Bonding & Molecular Atomicity</text>
+  
+  <!-- Left Side: Diatomic Oxygen Molecule (O2 - Atomicity = 2) -->
+  <g transform="translate(130, 150)">
+    <text x="0" y="-75" text-anchor="middle" fill="#a855f7" font-size="12" font-weight="800">Diatomic Molecule: O₂ (Atomicity = 2)</text>
+    <text x="0" y="-60" text-anchor="middle" fill="#94a3b8" font-size="10">Double Covalent Bond (4 shared e⁻)</text>
+
+    <!-- Oxygen Atom 1 Shell -->
+    <circle cx="-32" cy="0" r="48" fill="#a855f7" fill-opacity="0.15" stroke="#a855f7" stroke-width="2.5"/>
+    <circle cx="-32" cy="0" r="16" fill="#9333ea"/>
+    <text x="-32" y="5" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">O</text>
+
+    <!-- Oxygen Atom 2 Shell -->
+    <circle cx="32" cy="0" r="48" fill="#a855f7" fill-opacity="0.15" stroke="#a855f7" stroke-width="2.5"/>
+    <circle cx="32" cy="0" r="16" fill="#9333ea"/>
+    <text x="32" y="5" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">O</text>
+
+    <!-- Shared 4 Electrons in Overlapping Region (Double Bond) -->
+    <circle cx="-6" cy="-14" r="4.5" fill="#38bdf8"/>
+    <circle cx="6" cy="-14" r="4.5" fill="#38bdf8"/>
+    <circle cx="-6" cy="14" r="4.5" fill="#38bdf8"/>
+    <circle cx="6" cy="14" r="4.5" fill="#38bdf8"/>
+    <text x="0" y="65" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">2 Shared Electron Pairs (O=O)</text>
+  </g>
+
+  <!-- Dividing Line -->
+  <line x1="260" y1="65" x2="260" y2="290" stroke="#1e293b" stroke-width="2" stroke-dasharray="6 4"/>
+
+  <!-- Right Side: Polyatomic Water Molecule (H2O - Atomicity = 3) -->
+  <g transform="translate(385, 150)">
+    <text x="0" y="-75" text-anchor="middle" fill="#10b981" font-size="12" font-weight="800">Polyatomic Molecule: H₂O (Atomicity = 3)</text>
+    <text x="0" y="-60" text-anchor="middle" fill="#94a3b8" font-size="10">2 Single Covalent Bonds (Polar, 104.5°)</text>
+
+    <!-- Central Oxygen Atom -->
+    <circle cx="0" cy="-15" r="44" fill="#0284c7" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2.5"/>
+    <circle cx="0" cy="-15" r="18" fill="#0284c7"/>
+    <text x="0" y="-10" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">O</text>
+
+    <!-- Hydrogen 1 Atom (Left) -->
+    <circle cx="-42" cy="35" r="28" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2"/>
+    <circle cx="-42" cy="35" r="12" fill="#10b981"/>
+    <text x="-42" y="39" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">H</text>
+
+    <!-- Hydrogen 2 Atom (Right) -->
+    <circle cx="42" cy="35" r="28" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2"/>
+    <circle cx="42" cy="35" r="12" fill="#10b981"/>
+    <text x="42" y="39" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">H</text>
+
+    <!-- Shared Electron Pairs -->
+    <circle cx="-22" cy="10" r="4" fill="#fbbf24"/>
+    <circle cx="-16" cy="18" r="4" fill="#fbbf24"/>
+    <circle cx="22" cy="10" r="4" fill="#fbbf24"/>
+    <circle cx="16" cy="18" r="4" fill="#fbbf24"/>
+    <text x="0" y="65" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700">2 Single Bonds (H-O-H)</text>
+  </g>
+
+  <!-- Summary Banner -->
+  <rect x="25" y="308" width="470" height="34" rx="6" fill="#1e293b"/>
+  <text x="260" y="323" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Atomicity = Total number of bonded atoms in a molecule</text>
+  <text x="260" y="336" text-anchor="middle" fill="#94a3b8" font-size="10">Monoatomic (He=1) | Diatomic (O₂=2, HCl=2) | Polyatomic (H₂O=3, O₃=3, CH₄=5)</text>
+</svg>"""
+        return {
+            "topic": topic,
+            "title": "Covalent Bonding & Molecular Atomicity",
+            "formula": "Atomicity = Total number of atoms per molecule | Octet Rule: Shared Valence Pairs",
+            "description": "Covalent bonds form when non-metal atoms overlap valence electron shells to share electron pairs. Atomicity measures the total atom count in one molecule: Diatomic molecules (like O₂) have 2 atoms; Polyatomic molecules (like H₂O or glucose) have 3 or more atoms.",
+            "svg": svg,
+        }
+
+    # 9. BOHR ATOMIC MODEL & QUANTIZED ENERGY LEVELS
+    elif any(k in lower for k in ["bohr", "quantum orbit", "energy level"]):
+        svg = """<svg viewBox="0 0 520 360" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-photon" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+  <rect x="10" y="10" width="500" height="340" rx="14" fill="#060911" stroke="#1e293b" stroke-width="2"/>
+  <text x="260" y="36" text-anchor="middle" fill="#38bdf8" font-size="15" font-weight="800">Bohr Model: Quantized Energy Levels & Photon Emission</text>
+
+  <g transform="translate(240, 175)">
+    <!-- Central Nucleus -->
+    <circle cx="0" cy="0" r="22" fill="#ef4444" stroke="#f87171" stroke-width="2"/>
+    <text x="0" y="5" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">+Ze</text>
+
+    <!-- Shell n=1 (K shell) -->
+    <circle cx="0" cy="0" r="50" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <text x="42" y="-35" fill="#38bdf8" font-size="10" font-weight="700">n=1 (K)</text>
+
+    <!-- Shell n=2 (L shell) -->
+    <circle cx="0" cy="0" r="85" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <text x="70" y="-60" fill="#a855f7" font-size="10" font-weight="700">n=2 (L)</text>
+
+    <!-- Shell n=3 (M shell) -->
+    <circle cx="0" cy="0" r="120" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <text x="95" y="-85" fill="#10b981" font-size="10" font-weight="700">n=3 (M)</text>
+
+    <!-- Electron in Orbit -->
+    <circle cx="-50" cy="0" r="6" fill="#38bdf8"/>
+    <circle cx="60" cy="60" r="6" fill="#a855f7"/>
+
+    <!-- Quantum Jump (n=3 to n=2) -->
+    <path d="M 0 -120 L 0 -85" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="3 2"/>
+    <circle cx="0" cy="-85" r="5" fill="#f43f5e"/>
+
+    <!-- Emitted Photon Wave (hf) -->
+    <path d="M 0 -85 Q 20 -75 40 -90 T 80 -80" fill="none" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arr-photon)"/>
+    <text x="90" y="-85" fill="#fbbf24" font-size="10" font-weight="800">Photon Emitted (ΔE = hν)</text>
+  </g>
+
+  <!-- Formula Banner -->
+  <rect x="25" y="310" width="470" height="32" rx="6" fill="#1e293b"/>
+  <text x="260" y="328" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Bohr Postulate: ΔE = E₂ - E₁ = h·c / λ | Angular Momentum L = n·ħ</text>
+</svg>"""
+        return {
+            "topic": topic,
+            "title": "Bohr Model: Quantized Energy Levels & Spectral Transitions",
+            "formula": "Energy Transition: ΔE = E₂ - E₁ = h·ν = h·c / λ",
+            "description": "Electrons revolve only in discrete, non-radiating orbits characterized by quantized angular momentum L = n·ħ. When an electron drops from an outer orbit to an inner one, it emits a photon with energy equal to the difference.",
+            "svg": svg,
+        }
+
+    # 10. GENERAL / DYNAMIC PROCESS FOR ANY OTHER TOPIC
     else:
         # Create a clean, multi-component schematic tailored to the topic name
         svg = f"""<svg viewBox="0 0 520 360" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -409,17 +607,23 @@ async def generate_educational_diagram(
 ) -> Dict[str, Any]:
     """
     Generates a complete visual package for ANY topic:
-    1. Queries internet for authentic Wikimedia Commons schematics and PhET 3D simulations.
-    2. Uses Gemini AI to construct a tailored SVG if API key is provided, or uses accurate scientific visual generators.
+    1. Instantly queries procedural generator for guaranteed fast return.
+    2. Queries internet for authentic Wikimedia Commons schematics and PhET 3D simulations.
+    3. If topic is arbitrary and Gemini key is provided, attempts customized AI SVG with strict timeout.
     """
     key = api_key or settings.GEMINI_API_KEY
 
-    # 1. Fetch live internet visuals concurrently (Wikimedia Commons SVG / Wikipedia / PhET)
+    # 1. Fetch live internet visuals concurrently (with 3.5s timeout)
     internet_task = asyncio.create_task(get_online_visual_resources(topic=topic, query=query))
 
-    # 2. Generate customized SVG diagram (via Gemini AI or accurate scientific composer)
-    svg_result = None
-    if key:
+    # 2. Check if we have an accurate scientific diagram
+    scientific_svg = generate_accurate_scientific_svg(topic=topic, query=query)
+    is_specialized = not scientific_svg.get("title", "").startswith("Schematic Model:")
+
+    svg_result = scientific_svg
+
+    # If it fell through to generic fallback and we have an API key, try Gemini AI with a 3.5s timeout
+    if not is_specialized and key:
         try:
             client = genai.Client(api_key=key)
             prompt = (
@@ -429,12 +633,15 @@ async def generate_educational_diagram(
                 f"Design Rules:\n"
                 f"1. Generate a complete standalone SVG starting with <svg viewBox=\"0 0 520 360\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\"> and ending with </svg>.\n"
                 f"2. Dark-theme styling: background #060911, stroke #1e293b, accent colors #38bdf8 (cyan), #10b981 (emerald), #a855f7 (purple), #fbbf24 (amber), #f8fafc (white text).\n"
-                f"3. Make it genuinely UNDERSTANDABLE and physically accurate for '{topic}' (e.g. if pulley, draw actual pulleys and ropes; if cell, draw cell organelles; if motor, draw magnets and coil). Include force vectors, arrows, and labels.\n"
+                f"3. Make it genuinely UNDERSTANDABLE and physically accurate for '{topic}'. Include force vectors, arrows, and labels.\n"
                 f"4. Output ONLY valid SVG code. No markdown fences, no explanatory text outside the SVG."
             )
-            response = await client.aio.models.generate_content(
-                model="gemini-3.8-flash",
-                contents=prompt,
+            response = await asyncio.wait_for(
+                client.aio.models.generate_content(
+                    model="gemini-3.8-flash",
+                    contents=prompt,
+                ),
+                timeout=3.5,
             )
             cleaned = clean_svg_output(response.text or "")
             if cleaned:
@@ -446,16 +653,13 @@ async def generate_educational_diagram(
                     "svg": cleaned,
                 }
         except Exception as e:
-            logger.warning(f"Gemini SVG generation failed ({e}), using accurate scientific generator.")
+            logger.debug(f"Gemini fast SVG generation skipped/timed out ({e}), using scientific composer.")
 
-    if not svg_result:
-        svg_result = generate_accurate_scientific_svg(topic=topic, query=query)
-
-    # Await internet visual resources
+    # Await internet visual resources with a strict timeout
     try:
-        internet_visuals = await internet_task
+        internet_visuals = await asyncio.wait_for(internet_task, timeout=3.5)
     except Exception as e:
-        logger.warning(f"Internet visual search failed ({e})")
+        logger.debug(f"Internet visual search timed out or failed ({e})")
         internet_visuals = {"has_internet_visual": False}
 
     # Merge everything into a unified visual response

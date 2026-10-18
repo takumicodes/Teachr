@@ -38,6 +38,30 @@ REFERENCE_TOPICS: Dict[str, Dict[str, Any]] = {
         "description": "Antiparallel sugar-phosphate backbones connected by complementary hydrogen-bonded base pairs.",
         "formula": "Base Pairing: A = T (2 H-bonds) | G ≡ C (3 H-bonds)",
     },
+    "rutherford": {
+        "topic": "rutherford",
+        "title": "Rutherford Atomic Model & Gold Foil Experiment",
+        "description": "Alpha particles bombarding thin gold foil, demonstrating a dense, positively charged nucleus surrounded by vast empty space.",
+        "formula": "Rutherford Scattering: N(θ) ∝ 1 / sin⁴(θ/2)",
+    },
+    "covalent": {
+        "topic": "covalent",
+        "title": "Covalent Bonding & Shared Electron Pairs",
+        "description": "Atoms sharing valence electron pairs to achieve stable outer shell configurations.",
+        "formula": "Shared Valence Electrons (Single, Double, Triple Bonds)",
+    },
+    "atomicity": {
+        "topic": "atomicity",
+        "title": "Atomicity & Molecular Architecture (Mono/Di/Polyatomic)",
+        "description": "Total number of atoms present in one molecule of an element or compound (e.g. O₂, H₂O, C₆H₁₂O₆).",
+        "formula": "Monoatomic (He, Ne) | Diatomic (O₂, N₂) | Polyatomic (H₂O, O₃, CH₄)",
+    },
+    "bohr": {
+        "topic": "bohr",
+        "title": "Bohr Atomic Model & Quantized Energy Shells",
+        "description": "Electrons orbiting in stationary discrete energy levels (n=1, 2, 3) without radiating energy.",
+        "formula": "ΔE = E₂ - E₁ = h·ν = h·c / λ  |  L = n·ħ",
+    },
     "lever": {
         "topic": "lever",
         "title": "Levers & Torque Equilibrium",
@@ -50,7 +74,7 @@ DIAGRAM_CATALOG = REFERENCE_TOPICS
 
 
 
-def extract_diagram_cue(text: str) -> Optional[Dict[str, Any]]:
+def extract_diagram_cue(text: str, last_topic: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """
     Inspects text or transcript for explicit [DIAGRAM: <topic>] or [3D_CUE: <desc>]
     tags, or extracts topic when the student asks for a diagram or visual explanation.
@@ -87,21 +111,36 @@ def extract_diagram_cue(text: str) -> Optional[Dict[str, Any]]:
             "formula": ref.get("formula", ""),
         }
 
-    # 3. Detect when student asks to make a diagram or draw something
+    # 3. Detect when student asks to make/generate a diagram or draw something
     diagram_patterns = [
-        r"(?:make|draw|show|create|give)\s+(?:a\s+|the\s+)?diagram\s+(?:of|for|about)?\s*([a-zA-Z\s]{3,30})",
-        r"diagram\s+(?:of|for)\s+([a-zA-Z\s]{3,30})",
+        r"(?:make|draw|show|create|give|generate|display|render)\s+(?:a\s+|the\s+)?diagram\s*(?:of|for|about)?\s*([a-zA-Z\s]{0,30})",
+        r"diagram\s+(?:of|for)\s+([a-zA-Z\s]{2,30})",
         r"how\s+does\s+(?:a\s+|an\s+|the\s+)?([a-zA-Z\s]{3,25})\s+work",
         r"explain\s+(?:a\s+|an\s+|the\s+)?([a-zA-Z\s]{3,25})\s+with\s+(?:a\s+)?diagram",
+        r"explain\s+([a-zA-Z\s]{3,30})\s*(?:model|structure|experiment)",
     ]
     for pattern in diagram_patterns:
         m = re.search(pattern, text, re.IGNORECASE)
         if m:
-            raw_topic = m.group(1).strip()
-            # Clean up trailing filler words
-            clean_topic = re.sub(r"\b(and|then|please|explain|work|works|help|helps)\b.*", "", raw_topic, flags=re.IGNORECASE).strip()
+            raw_topic = m.group(1).strip() if m.groups() else ""
+            clean_topic = re.sub(r"\b(and|then|please|explain|work|works|help|helps|it|this|that|now|see|i|cant|cannot)\b.*", "", raw_topic, flags=re.IGNORECASE).strip()
+            
+            # If the user said "generate diagram for it" or similar pronoun, fall back to last_topic
+            if (not clean_topic or clean_topic.lower() in ("it", "this", "that", "for it")) and last_topic:
+                clean_topic = last_topic
+
             if len(clean_topic) >= 3:
                 topic_key = clean_topic.lower()
+                # Alias matching
+                if "rutherford" in topic_key:
+                    topic_key = "rutherford"
+                elif "covalent" in topic_key or "bond" in topic_key:
+                    topic_key = "covalent"
+                elif "atomicity" in topic_key or "diatomic" in topic_key or "polyatomic" in topic_key:
+                    topic_key = "atomicity"
+                elif "bohr" in topic_key:
+                    topic_key = "bohr"
+
                 ref = REFERENCE_TOPICS.get(topic_key, {})
                 return {
                     "topic": topic_key,
@@ -113,7 +152,7 @@ def extract_diagram_cue(text: str) -> Optional[Dict[str, Any]]:
     # 4. Check if a known scientific topic is explicitly asked about
     lower = text.lower()
     for key, ref in REFERENCE_TOPICS.items():
-        if key in lower and ("diagram" in lower or "how" in lower or "explain" in lower):
+        if key in lower and ("diagram" in lower or "how" in lower or "explain" in lower or "what is" in lower):
             return {
                 "topic": key,
                 "title": ref["title"],

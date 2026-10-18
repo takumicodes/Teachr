@@ -74,6 +74,24 @@ INTERACTIVE_SIMULATIONS: Dict[str, Dict[str, str]] = {
         "type": "nasa_3d",
         "description": "Real-time 3D simulation of our solar system, planets, moons, and asteroids.",
     },
+    "rutherford": {
+        "title": "PhET Interactive Simulation: Rutherford Scattering",
+        "embed_url": "https://phet.colorado.edu/sims/html/rutherford-scattering/latest/rutherford-scattering_en.html",
+        "type": "phet_simulation",
+        "description": "Shoot alpha particles at gold foil to observe nuclear deflection and the structure of the atomic nucleus.",
+    },
+    "covalent": {
+        "title": "PhET Interactive Simulation: Atomic Interactions & Bonding",
+        "embed_url": "https://phet.colorado.edu/sims/html/atomic-interactions/latest/atomic-interactions_en.html",
+        "type": "phet_simulation",
+        "description": "Explore attractive and repulsive forces between bonded atoms as electron clouds interact.",
+    },
+    "atomicity": {
+        "title": "PhET Interactive Simulation: Build a Molecule",
+        "embed_url": "https://phet.colorado.edu/sims/html/build-a-molecule/latest/build-a-molecule_en.html",
+        "type": "phet_simulation",
+        "description": "Combine atoms into monoatomic, diatomic, and polyatomic 3D molecules.",
+    },
 }
 
 

@@ -45,6 +45,7 @@ class GeminiLiveSession:
         self._lock = asyncio.Lock()
         self._accumulated_model_transcript: str = ""
         self._active_diagram_topic: Optional[str] = None
+        self._last_context_topic: Optional[str] = None
 
     async def connect(self):
         """Establishes connection to Gemini Live API or falls back to mock if key is missing."""
@@ -182,8 +183,8 @@ class GeminiLiveSession:
                     "text": text,
                     "finished": finished,
                 })
-                # Check if student's voice input asks for a diagram
-                await self._emit_diagram_if_needed(text)
+                # Check if student's voice input asks for a diagram (non-blocking)
+                self.schedule_diagram_check(text)
 
         # 3. INTERIM USER TRANSCRIPTION (Real-time interim recognition)
         if hasattr(server_content, "interim_input_transcription") and server_content.interim_input_transcription:
@@ -215,7 +216,7 @@ class GeminiLiveSession:
                         "type": "model_text_chunk",
                         "text": part.text,
                     })
-                    await self._emit_diagram_if_needed(part.text)
+                    self.schedule_diagram_check(part.text)
 
         # 5. MODEL SPEECH RECOGNITION (Output Audio Transcription)
         if server_content.output_transcription:
@@ -226,8 +227,8 @@ class GeminiLiveSession:
                 self._accumulated_model_transcript += delta
                 full_text = self._accumulated_model_transcript
 
-                # Check for visual diagram cues in the accumulated or delta text
-                await self._emit_diagram_if_needed(full_text)
+                # Check for visual diagram cues in the accumulated text (non-blocking)
+                self.schedule_diagram_check(full_text)
 
                 await self.on_message({
                     "type": "model_transcript",
@@ -244,6 +245,12 @@ class GeminiLiveSession:
                 "type": "turn_complete",
             })
 
+
+    async def ensure_connected(self):
+        """Ensures the live session is connected and active; reconnects if connection dropped."""
+        if not self.is_running or not self.session:
+            logger.info("Gemini Live session dropped or inactive; auto-reconnecting...")
+            await self.connect()
 
     async def send_audio_chunk(self, pcm_bytes: bytes):
         """Send a chunk of raw 16kHz PCM audio from the user's mic to Gemini."""
@@ -266,52 +273,71 @@ class GeminiLiveSession:
             logger.error(f"Error streaming audio to Gemini Live: {e}")
 
     async def send_text_prompt(self, text: str):
-        """Send a text prompt or question to Gemini Live."""
+        """Send a text prompt or question to Gemini Live immediately without blocking."""
         if self._fallback_session:
             await self._fallback_session.send_text_prompt(text)
             return
 
-        if not self.session or not self.is_running:
-            return
-
         try:
+            if not self.session or not self.is_running:
+                await self.ensure_connected()
+
             logger.info(f"Sending text prompt to Gemini Live: {text}")
-            # Check if student question mentions a concept or asks for diagram
-            await self._emit_diagram_if_needed(text)
+            # Immediately send prompt to Gemini Live (zero latency)
             await self.session.send(input=text, end_of_turn=True)
+
+            # Schedule visual diagram generation concurrently in background
+            self.schedule_diagram_check(text)
         except Exception as e:
             logger.error(f"Error sending text prompt to Gemini Live: {e}")
+            if self.on_message:
+                await self.on_message({
+                    "type": "error",
+                    "message": f"Failed to send question: {e}",
+                })
+
+    def schedule_diagram_check(self, text: str):
+        """Dispatches non-blocking diagram generation into background task."""
+        if not text or not self.on_message:
+            return
+        asyncio.create_task(self._emit_diagram_if_needed(text))
 
     async def _emit_diagram_if_needed(self, text: str):
         """Checks text for diagram requests and generates SVG dynamically for ANY topic."""
-        diagram_info = extract_diagram_cue(text)
-        if diagram_info and self.on_message and diagram_info.get("topic") != self._active_diagram_topic:
-            topic = diagram_info.get("topic")
-            self._active_diagram_topic = topic
-            logger.info(f"Generating dynamic diagram for topic: '{topic}'")
+        try:
+            diagram_info = extract_diagram_cue(text, last_topic=self._last_context_topic)
+            if diagram_info:
+                topic = diagram_info.get("topic")
+                self._last_context_topic = topic
 
-            from app.core.diagram_generator import generate_educational_diagram
+                if topic != self._active_diagram_topic:
+                    self._active_diagram_topic = topic
+                    logger.info(f"Generating dynamic diagram for topic: '{topic}'")
 
-            # Generate dynamic SVG diagram for this topic
-            diagram_data = await generate_educational_diagram(
-                topic=topic,
-                query=text,
-                api_key=self.api_key,
-            )
+                    from app.core.diagram_generator import generate_educational_diagram
 
-            await self.on_message({
-                "type": "render_diagram",
-                "topic": topic,
-                "title": diagram_data.get("title", diagram_info.get("title")),
-                "formula": diagram_data.get("formula", diagram_info.get("formula")),
-                "description": diagram_data.get("description", diagram_info.get("description")),
-                "svg": diagram_data.get("svg"),
-                "web_diagram_url": diagram_data.get("web_diagram_url"),
-                "interactive_simulation": diagram_data.get("interactive_simulation"),
-                "has_internet_visual": diagram_data.get("has_internet_visual", False),
-                "summary": diagram_data.get("summary", ""),
-                "source": diagram_data.get("source"),
-            })
+                    # Generate dynamic visual package for this topic
+                    diagram_data = await generate_educational_diagram(
+                        topic=topic,
+                        query=text,
+                        api_key=self.api_key,
+                    )
+
+                    await self.on_message({
+                        "type": "render_diagram",
+                        "topic": topic,
+                        "title": diagram_data.get("title", diagram_info.get("title")),
+                        "formula": diagram_data.get("formula", diagram_info.get("formula")),
+                        "description": diagram_data.get("description", diagram_info.get("description")),
+                        "svg": diagram_data.get("svg"),
+                        "web_diagram_url": diagram_data.get("web_diagram_url"),
+                        "interactive_simulation": diagram_data.get("interactive_simulation"),
+                        "has_internet_visual": diagram_data.get("has_internet_visual", False),
+                        "summary": diagram_data.get("summary", ""),
+                        "source": diagram_data.get("source"),
+                    })
+        except Exception as e:
+            logger.warning(f"Background diagram generation error: {e}")
 
 
 

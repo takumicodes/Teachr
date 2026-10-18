@@ -1117,7 +1117,109 @@
         };
       }
       // 2. 3D ATOM & ORBITALS
-      else if (lower.includes('atom') || lower.includes('electron') || lower.includes('quantum')) {
+      // 2. 3D RUTHERFORD GOLD FOIL EXPERIMENT
+      else if (lower.includes('rutherford') || lower.includes('gold foil') || lower.includes('scattering')) {
+        // Emitter Box
+        const emitter = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 2), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8 }));
+        emitter.position.set(-6, 0, 0);
+        group.add(emitter);
+
+        // Gold Foil Film (Center)
+        const foil = new THREE.Mesh(new THREE.BoxGeometry(0.1, 4.5, 4.5), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2, transparent: true, opacity: 0.85 }));
+        foil.position.set(0, 0, 0);
+        group.add(foil);
+
+        // Heavy Gold Nucleus Sphere
+        const auNucleus = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xef4444, emissiveIntensity: 0.4 }));
+        auNucleus.position.set(0, 0, 0);
+        group.add(auNucleus);
+
+        // Circular ZnS Detector Screen Arc
+        const screenArc = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.12, 8, 48, Math.PI * 1.5), new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true }));
+        screenArc.rotation.x = Math.PI / 2;
+        screenArc.position.set(0, 0, 0);
+        group.add(screenArc);
+
+        // Alpha particle beams (streaming particles)
+        const particles = [];
+        for (let i = 0; i < 16; i++) {
+          const p = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          p.userData = {
+            startX: -5,
+            startY: (Math.random() - 0.5) * 1.8,
+            speed: 0.08 + Math.random() * 0.04,
+            deflected: i === 0 || i === 1,
+            severe: i === 0,
+          };
+          p.position.set(p.userData.startX, p.userData.startY, 0);
+          particles.push(p);
+          group.add(p);
+        }
+
+        group.userData.onUpdate = () => {
+          foil.rotation.y += 0.005;
+          particles.forEach(p => {
+            p.position.x += p.userData.speed;
+            if (p.position.x > 0 && p.userData.deflected) {
+              if (p.userData.severe) {
+                p.position.y -= p.userData.speed * 1.8;
+                p.position.x -= p.userData.speed * 0.8;
+              } else {
+                p.position.y += p.userData.speed * 1.2;
+              }
+            }
+            if (p.position.x > 6 || p.position.x < -6 || Math.abs(p.position.y) > 4) {
+              p.position.set(-5, p.userData.startY, (Math.random() - 0.5) * 0.5);
+            }
+          });
+        };
+      }
+      // 3. 3D COVALENT BONDING & MOLECULES (H2O & O2)
+      else if (lower.includes('covalent') || lower.includes('atomicity') || lower.includes('molecule') || lower.includes('bond')) {
+        // Central Oxygen Atom (Red)
+        const oxy = new THREE.Mesh(new THREE.SphereGeometry(1.3, 32, 32), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3, metalness: 0.2 }));
+        oxy.position.set(0, 0.4, 0);
+        group.add(oxy);
+
+        // Hydrogen Atom 1 (White/Cyan)
+        const h1 = new THREE.Mesh(new THREE.SphereGeometry(0.7, 24, 24), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4 }));
+        h1.position.set(-1.8, -0.9, 0);
+        group.add(h1);
+
+        // Hydrogen Atom 2 (White/Cyan)
+        const h2 = new THREE.Mesh(new THREE.SphereGeometry(0.7, 24, 24), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4 }));
+        h2.position.set(1.8, -0.9, 0);
+        group.add(h2);
+
+        // Covalent Bond Connectors (Shared electron cylinders)
+        const bondMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.5 });
+        const bond1 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.8, 16), bondMat);
+        bond1.position.set(-0.9, -0.25, 0);
+        bond1.rotation.z = Math.PI / 3.2;
+        group.add(bond1);
+
+        const bond2 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.8, 16), bondMat);
+        bond2.position.set(0.9, -0.25, 0);
+        bond2.rotation.z = -Math.PI / 3.2;
+        group.add(bond2);
+
+        // Shared electron pair indicators
+        const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+        const e2 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+        group.add(e1);
+        group.add(e2);
+
+        let tMol = 0;
+        group.userData.onUpdate = () => {
+          tMol += 0.02;
+          group.rotation.y += 0.015;
+          group.rotation.x = Math.sin(tMol * 0.7) * 0.15;
+          e1.position.set(-0.9 + Math.cos(tMol * 3) * 0.25, -0.25 + Math.sin(tMol * 3) * 0.25, 0);
+          e2.position.set(0.9 + Math.cos(tMol * 3) * 0.25, -0.25 + Math.sin(tMol * 3) * 0.25, 0);
+        };
+      }
+      // 4. 3D ATOM & ORBITALS
+      else if (lower.includes('atom') || lower.includes('electron') || lower.includes('quantum') || lower.includes('bohr')) {
         // Dense Nucleus
         const nucGroup = new THREE.Group();
         for (let i = 0; i < 14; i++) {
@@ -1352,8 +1454,18 @@
       const formula = data.formula ? ` | ${data.formula}` : '';
       stageInfo.innerHTML = `<strong>${escapeHtml(title)}</strong>${escapeHtml(formula)}<br><span style="color: #94a3b8; font-size: 0.8rem;">${escapeHtml(data.description || '')}</span>`;
 
-      // Default to 3D view
-      setViewMode('3d');
+      // Prioritize showing Schematic Diagram so student sees their requested diagram immediately!
+      if (data.svg) {
+        setViewMode('svg');
+      } else {
+        setViewMode('3d');
+      }
+
+      if (data.interactive_simulation) {
+        tabWeb.innerHTML = '🌐 PhET Simulation <span style="font-size: 0.65rem; background: #10b981; color: #fff; padding: 1px 4px; border-radius: 4px;">Live</span>';
+      } else {
+        tabWeb.textContent = '🌐 Web Visual';
+      }
     }
 
     function dismissVisual() {
