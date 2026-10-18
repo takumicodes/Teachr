@@ -8,6 +8,7 @@ from google.genai import types
 
 from app.config import settings
 from app.core.audio_utils import pcm_to_base64
+from app.core.diagram_utils import extract_diagram_cue
 from app.core.mock_live import MockLiveSession
 
 logger = logging.getLogger("teachr.gemini_live")
@@ -42,6 +43,8 @@ class GeminiLiveSession:
         self._receive_task: Optional[asyncio.Task] = None
         self._fallback_session: Optional[MockLiveSession] = None
         self._lock = asyncio.Lock()
+        self._accumulated_model_transcript: str = ""
+        self._active_diagram_topic: Optional[str] = None
 
     async def connect(self):
         """Establishes connection to Gemini Live API or falls back to mock if key is missing."""
@@ -161,6 +164,7 @@ class GeminiLiveSession:
         # Gemini emits interrupted=True when user speech is detected mid-response
         if server_content.interrupted:
             logger.info("Barge-in signal detected from Gemini Live!")
+            self._accumulated_model_transcript = ""
             await self.on_message({
                 "type": "interrupted",
                 "reason": "barge_in",
@@ -178,6 +182,14 @@ class GeminiLiveSession:
                     "text": text,
                     "finished": finished,
                 })
+                # Check if student's voice input mentions a diagram or concept
+                diagram_info = extract_diagram_cue(text)
+                if diagram_info and diagram_info.get("topic") != self._active_diagram_topic:
+                    self._active_diagram_topic = diagram_info.get("topic")
+                    await self.on_message({
+                        "type": "visual_diagram",
+                        **diagram_info,
+                    })
 
         # 3. INTERIM USER TRANSCRIPTION (Real-time interim recognition)
         if hasattr(server_content, "interim_input_transcription") and server_content.interim_input_transcription:
@@ -209,23 +221,46 @@ class GeminiLiveSession:
                         "type": "model_text_chunk",
                         "text": part.text,
                     })
+                    diagram_info = extract_diagram_cue(part.text)
+                    if diagram_info and diagram_info.get("topic") != self._active_diagram_topic:
+                        self._active_diagram_topic = diagram_info.get("topic")
+                        await self.on_message({
+                            "type": "visual_diagram",
+                            **diagram_info,
+                        })
 
         # 5. MODEL SPEECH RECOGNITION (Output Audio Transcription)
         if server_content.output_transcription:
-            text = server_content.output_transcription.text or ""
+            delta = server_content.output_transcription.text or ""
             finished = getattr(server_content.output_transcription, "finished", False)
-            if text.strip():
+            if delta.strip():
+                # Accumulate complete spoken text across turn
+                self._accumulated_model_transcript += delta
+                full_text = self._accumulated_model_transcript
+
+                # Check for visual diagram cues in the accumulated or delta text
+                diagram_info = extract_diagram_cue(full_text)
+                if diagram_info and diagram_info.get("topic") != self._active_diagram_topic:
+                    self._active_diagram_topic = diagram_info.get("topic")
+                    await self.on_message({
+                        "type": "visual_diagram",
+                        **diagram_info,
+                    })
+
                 await self.on_message({
                     "type": "model_transcript",
-                    "text": text,
+                    "delta": delta,
+                    "text": full_text,
                     "finished": finished,
                 })
 
         # 6. TURN COMPLETE
         if server_content.turn_complete:
+            self._accumulated_model_transcript = ""
             await self.on_message({
                 "type": "turn_complete",
             })
+
 
     async def send_audio_chunk(self, pcm_bytes: bytes):
         """Send a chunk of raw 16kHz PCM audio from the user's mic to Gemini."""
@@ -258,9 +293,19 @@ class GeminiLiveSession:
 
         try:
             logger.info(f"Sending text prompt to Gemini Live: {text}")
+            # Check if student question mentions a concept or asks for diagram
+            diagram_info = extract_diagram_cue(text)
+            if diagram_info and self.on_message and diagram_info.get("topic") != self._active_diagram_topic:
+                self._active_diagram_topic = diagram_info.get("topic")
+                await self.on_message({
+                    "type": "visual_diagram",
+                    **diagram_info,
+                })
+
             await self.session.send(input=text, end_of_turn=True)
         except Exception as e:
             logger.error(f"Error sending text prompt to Gemini Live: {e}")
+
 
     async def interrupt(self, reason: str = "client_interrupted"):
         """Handle client-initiated interruption / barge-in."""

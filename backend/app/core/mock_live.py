@@ -80,7 +80,15 @@ class MockLiveSession:
 
         # Generate intelligent educational answer based on query
         lower_q = text.lower()
-        if "photo" in lower_q or "plant" in lower_q:
+        if "pulley" in lower_q or "effort" in lower_q:
+            answer = (
+                "A pulley system reduces effort through mechanical advantage! In a movable pulley system, "
+                "the load is supported by two rope segments. Because each segment supports half the total weight, "
+                "the effort force you apply is cut in half: Effort = Load / 2. Take a look at the interactive pulley "
+                "diagram on your screen showing the tension vectors and load distribution."
+            )
+            cue = "Interactive Movable Pulley System & Mechanical Advantage"
+        elif "photo" in lower_q or "plant" in lower_q:
             answer = (
                 "Photosynthesis is how green plants convert sunlight, water, and carbon dioxide "
                 "into glucose and oxygen! Inside leaf cells, chloroplasts capture light photons to drive this reaction."
@@ -106,12 +114,21 @@ class MockLiveSession:
             cue = "3D Bohr and quantum electron orbital probability cloud animation"
         else:
             answer = (
-                f"That's a fantastic question about '{text}'. In Teach-R, we break down complex topics "
-                f"into intuitive visual steps. What specific aspect would you like to explore deeper?"
+                f"That's a fantastic question about '{text}'. In Teach-R, we break down complex concepts "
+                f"step-by-step with interactive visual diagrams. What specific part would you like to explore?"
             )
             cue = "3D interactive conceptual breakdown map"
 
+        from app.core.diagram_utils import extract_diagram_cue
+        diagram_info = extract_diagram_cue(text) or extract_diagram_cue(cue)
+        if diagram_info and self.on_message:
+            await self.on_message({
+                "type": "visual_diagram",
+                **diagram_info,
+            })
+
         await self.speak_phrase(answer, visual_cue=cue)
+
 
     async def interrupt(self, reason: str = "barge_in"):
         """Handle user interruption (barge-in)."""

@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Teach-R | Gemini Live 3.8 Voice & Barge-In Playground</title>
+  <title>Teach-R | Advanced AI Interactive Tutor with 3D Visuals & Live Voice</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --card-bg: rgba(22, 28, 45, 0.85);
+      --bg: #090d16;
+      --card-bg: rgba(18, 24, 38, 0.88);
       --border: #1e293b;
       --primary: #38bdf8;
-      --primary-hover: #0ea5e9;
+      --primary-hover: #0284c7;
       --accent: #a855f7;
       --success: #10b981;
       --danger: #ef4444;
-      --text: #f1f5f9;
+      --text: #f8fafc;
       --text-muted: #94a3b8;
     }
 
@@ -32,38 +32,38 @@
       display: flex;
       flex-direction: column;
       background-image: 
-        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
-        radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 45%),
+        radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.12) 0px, transparent 45%);
     }
 
     header {
-      padding: 1.25rem 2rem;
+      padding: 1rem 1.75rem;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(11, 15, 25, 0.7);
+      background: rgba(9, 13, 22, 0.8);
       backdrop-filter: blur(12px);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.85rem;
     }
 
     .logo-badge {
       background: linear-gradient(135deg, var(--primary), var(--accent));
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 1.2rem;
+      font-size: 1.3rem;
       color: #fff;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
     }
 
     .brand-title {
@@ -74,7 +74,7 @@
 
     .brand-tag {
       font-size: 0.75rem;
-      padding: 0.2rem 0.5rem;
+      padding: 0.2rem 0.6rem;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.15);
       color: var(--primary);
@@ -92,9 +92,9 @@
       align-items: center;
       gap: 0.5rem;
       font-size: 0.85rem;
-      padding: 0.35rem 0.85rem;
+      padding: 0.4rem 0.9rem;
       border-radius: 999px;
-      background: rgba(30, 41, 59, 0.8);
+      background: rgba(30, 41, 59, 0.7);
       border: 1px solid var(--border);
     }
 
@@ -103,36 +103,44 @@
       height: 8px;
       border-radius: 50%;
       background: #64748b;
+      transition: all 0.3s ease;
     }
     .status-dot.connected { background: var(--success); box-shadow: 0 0 10px var(--success); }
-    .status-dot.speaking { background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 1s infinite; }
-    .status-dot.interrupted { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+    .status-dot.listening { background: var(--primary); box-shadow: 0 0 12px var(--primary); animation: pulse-glow 1.2s infinite; }
+    .status-dot.speaking { background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: pulse-glow 0.9s infinite; }
 
-    @keyframes pulse {
+    @keyframes pulse-glow {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(1.3); }
+      50% { opacity: 0.6; transform: scale(1.3); }
     }
 
     main {
       flex: 1;
-      padding: 1.5rem 2rem;
+      padding: 1.25rem 1.75rem;
       display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 1.5rem;
-      max-width: 1400px;
+      grid-template-columns: 290px 1.2fr 1fr;
+      gap: 1.25rem;
+      max-width: 1700px;
       margin: 0 auto;
       width: 100%;
+    }
+
+    @media (max-width: 1200px) {
+      main {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
       background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 1.25rem;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       display: flex;
       flex-direction: column;
-      gap: 1.2rem;
+      gap: 1.1rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
     }
 
     .card h3 {
@@ -147,7 +155,7 @@
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.35rem;
     }
 
     label {
@@ -173,11 +181,11 @@
     }
 
     .btn {
-      padding: 0.7rem 1.2rem;
-      border-radius: 8px;
+      padding: 0.75rem 1.2rem;
+      border-radius: 10px;
       border: none;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -188,47 +196,59 @@
 
     .btn-primary {
       background: linear-gradient(135deg, var(--primary), var(--primary-hover));
-      color: #0b0f19;
+      color: #090d16;
     }
     .btn-primary:hover:not(:disabled) {
       filter: brightness(1.1);
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
     }
 
     .btn-danger {
       background: linear-gradient(135deg, #f87171, var(--danger));
       color: #fff;
     }
-    .btn-danger:hover:not(:disabled) {
-      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+
+    .btn-voice-mode {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 1.1rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      position: relative;
     }
 
-    .btn-barge {
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      color: #0b0f19;
-      font-weight: 700;
+    .btn-voice-mode.active {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #090d16;
+      border-color: #38bdf8;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.5);
+      animation: pulse-border 1.5s infinite;
     }
-    .btn-barge:hover:not(:disabled) {
-      box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+      50% { box-shadow: 0 0 30px rgba(56, 189, 248, 0.8); }
     }
 
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
-    }
-
-    .controls-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
     }
 
     /* Waveform visualizer */
     .visualizer-box {
       border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #090d16;
-      height: 70px;
+      border-radius: 10px;
+      background: #060911;
+      height: 60px;
       position: relative;
       overflow: hidden;
     }
@@ -243,7 +263,8 @@
       display: flex;
       flex-direction: column;
       flex: 1;
-      height: 600px;
+      height: calc(100vh - 120px);
+      min-height: 580px;
     }
 
     .feed {
@@ -256,12 +277,13 @@
     }
 
     .message-bubble {
-      padding: 0.9rem 1.1rem;
-      border-radius: 12px;
-      max-width: 80%;
-      line-height: 1.5;
+      padding: 0.95rem 1.2rem;
+      border-radius: 14px;
+      max-width: 88%;
+      line-height: 1.6;
       font-size: 0.95rem;
       position: relative;
+      word-break: break-word;
     }
 
     .message-user {
@@ -269,63 +291,155 @@
       background: linear-gradient(135deg, #0284c7, #0369a1);
       color: #fff;
       border-bottom-right-radius: 2px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
     }
 
     .message-model {
       align-self: flex-start;
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(26, 35, 52, 0.95);
       border: 1px solid var(--border);
       color: #f1f5f9;
       border-bottom-left-radius: 2px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
     }
 
-    .message-cue {
-      background: rgba(168, 85, 247, 0.15);
-      border: 1px solid rgba(168, 85, 247, 0.4);
-      color: #c084fc;
-      font-size: 0.85rem;
-      margin-top: 0.5rem;
-      padding: 0.4rem 0.6rem;
-      border-radius: 6px;
-      display: flex;
+    .message-cue-pill {
+      display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-    }
-
-    .message-interrupted {
-      align-self: center;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #f87171;
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #c084fc;
       font-size: 0.8rem;
       font-weight: 600;
-      padding: 0.3rem 0.8rem;
+      padding: 0.25rem 0.65rem;
       border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      margin-top: 0.6rem;
+      cursor: pointer;
     }
 
     .chat-bar {
       display: flex;
       gap: 0.75rem;
-      margin-top: 1rem;
+      margin-top: 0.8rem;
     }
 
-    .barge-alert {
-      display: none;
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #fbbf24;
-      font-size: 0.85rem;
+    /* 3D Visual Stage */
+    .visual-stage-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 120px);
+      min-height: 580px;
+    }
+
+    .diagram-tabs {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding-bottom: 0.4rem;
+    }
+
+    .tab-btn {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      text-align: center;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
     }
 
-    .barge-alert.visible {
-      display: block;
-      animation: pulse 0.8s infinite;
+    .tab-btn.active {
+      background: var(--primary);
+      color: #090d16;
+      border-color: var(--primary);
+    }
+
+    .stage-canvas-box {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #060911;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 1rem;
+    }
+
+    .stage-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .stage-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stage-formula {
+      font-size: 0.8rem;
+      font-family: "Courier New", monospace;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .stage-svg-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-info {
+      width: 100%;
+      margin-top: 0.75rem;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.6);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      line-height: 1.45;
+    }
+
+    /* Pulley animation styles */
+    @keyframes spin-cw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spin-ccw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+    .wheel-rotate {
+      transform-origin: center;
+      animation: spin-cw 4s linear infinite;
+    }
+    .wheel-rotate-rev {
+      transform-origin: center;
+      animation: spin-ccw 4s linear infinite;
+    }
+    .rope-dash {
+      stroke-dasharray: 6 4;
+      animation: rope-flow 1.5s linear infinite;
+    }
+    @keyframes rope-flow {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 20; }
     }
   </style>
 </head>
@@ -336,7 +450,7 @@
       <div class="logo-badge">T</div>
       <div>
         <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <span class="brand-title">Teach-R Live Studio</span>
+          <span class="brand-title">Teach-R</span>
           <span class="brand-tag">Gemini Live 3.8</span>
         </div>
       </div>
@@ -351,9 +465,9 @@
   </header>
 
   <main>
-    <!-- Left Panel: Controls & Audio Settings -->
+    <!-- Left Column: Controls, Voice Settings & Microphone Mode -->
     <div class="card">
-      <h3><span>🎙️</span> Session Settings</h3>
+      <h3><span>⚙️</span> Voice & Model</h3>
 
       <div class="form-group">
         <label for="voiceSelect">Voice Persona</label>
@@ -370,9 +484,9 @@
       </div>
 
       <div class="form-group">
-        <label for="modelSelect">Live Model</label>
+        <label for="modelSelect">Gemini Live Model</label>
         <select id="modelSelect">
-          <option value="gemini-3.8-live" selected>gemini-3.8-live (Recommended)</option>
+          <option value="gemini-3.8-live" selected>gemini-3.8-live</option>
           <option value="gemini-2.5-flash-native-audio-preview-12-2025">gemini-2.5-flash-native-audio</option>
           <option value="gemini-2.0-flash-exp">gemini-2.0-flash-exp</option>
         </select>
@@ -385,40 +499,68 @@
 
       <button class="btn btn-primary" id="connectBtn">Connect Session</button>
 
-      <hr style="border: 0; border-top: 1px solid var(--border);">
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 0.2rem 0;">
 
-      <h3><span>⚡</span> Live Barge-In & Mic</h3>
-
-      <div class="controls-grid">
-        <button class="btn btn-primary" id="micBtn" disabled>Start Mic</button>
-        <button class="btn btn-barge" id="bargeBtn" disabled>Barge-In (Interrupt)</button>
-      </div>
+      <!-- Voice Mode Button with MIC Icon (Barge-In is 100% Automatic) -->
+      <button class="btn-voice-mode" id="voiceModeBtn" disabled>
+        <span style="font-size: 1.4rem;">🎙️</span>
+        <span id="voiceModeLabel">Voice Mode (Off)</span>
+      </button>
 
       <div class="form-group">
-        <label>Microphone Audio Level</label>
+        <label>Microphone Voice Activity</label>
         <div class="visualizer-box">
           <canvas id="vuCanvas"></canvas>
         </div>
       </div>
 
-      <div class="barge-alert" id="bargeAlert">
-        ⚡ Interrupted! Audio flushed via Barge-in
+      <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; background: rgba(30, 41, 59, 0.4); padding: 0.6rem; border-radius: 8px;">
+        💡 <strong>Automatic Barge-In:</strong> Speak naturally into your mic at any time. When you speak, Teach-R stops immediately to answer your new question.
       </div>
     </div>
 
-    <!-- Right Panel: Interactive Tutor Conversation Feed -->
+    <!-- Center Column: Conversation Feed & Text Input -->
     <div class="card conversation-container">
       <h3><span>💬</span> Live Tutoring Stream & Recognition</h3>
 
       <div class="feed" id="feed">
         <div class="message-bubble message-model">
-          <strong>Teach-R:</strong> Connect to begin interactive tutoring. You can ask any question by voice or text. You can interrupt (barge-in) whenever I'm speaking!
+          <strong>Teach-R:</strong> Welcome! Connect to begin interactive tutoring. You can ask any question by voice or text. When Voice Mode is on, just speak to ask doubts or interrupt anytime!
         </div>
       </div>
 
       <div class="chat-bar">
-        <input type="text" id="textPrompt" placeholder="Type a doubt or question (e.g. 'Explain how photosynthesis works')" disabled>
+        <input type="text" id="textPrompt" placeholder="Ask any question (e.g. 'How does a pulley work? Make diagram and explain')" disabled>
         <button class="btn btn-primary" id="sendBtn" disabled>Ask</button>
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive 3D Visual & Diagram Stage -->
+    <div class="card visual-stage-container">
+      <h3><span>🎨</span> 3D Visuals & Diagram Stage</h3>
+
+      <div class="diagram-tabs" id="diagramTabs">
+        <button class="tab-btn active" data-topic="pulley">Pulley System</button>
+        <button class="tab-btn" data-topic="photosynthesis">Photosynthesis</button>
+        <button class="tab-btn" data-topic="atom">Atom Orbitals</button>
+        <button class="tab-btn" data-topic="gravity">Gravity & Spacetime</button>
+        <button class="tab-btn" data-topic="dna">DNA Helix</button>
+        <button class="tab-btn" data-topic="lever">Levers</button>
+      </div>
+
+      <div class="stage-canvas-box">
+        <div class="stage-header">
+          <span class="stage-title" id="stageTitle">Movable Pulley System</span>
+          <span class="stage-formula" id="stageFormula">Effort = Load / 2 (MA = 2)</span>
+        </div>
+
+        <div class="stage-svg-area" id="stageSvgArea">
+          <!-- Rendered SVG Diagram -->
+        </div>
+
+        <div class="stage-info" id="stageInfo">
+          The movable pulley divides the load across two supporting rope segments. Each segment exerts upward tension equal to half the total weight, cutting the input effort required by 50%!
+        </div>
       </div>
     </div>
   </main>
@@ -430,16 +572,17 @@
     let micStream = null;
     let micProcessor = null;
     let isConnected = false;
-    let isMicActive = false;
+    let isVoiceModeActive = false;
     let isModelSpeaking = false;
     let currentModelBubble = null;
     let scheduledAudioSources = [];
     let audioStartTime = 0;
+    let activeTopic = "pulley";
 
     // DOM Elements
     const connectBtn = document.getElementById('connectBtn');
-    const micBtn = document.getElementById('micBtn');
-    const bargeBtn = document.getElementById('bargeBtn');
+    const voiceModeBtn = document.getElementById('voiceModeBtn');
+    const voiceModeLabel = document.getElementById('voiceModeLabel');
     const sendBtn = document.getElementById('sendBtn');
     const textPrompt = document.getElementById('textPrompt');
     const voiceSelect = document.getElementById('voiceSelect');
@@ -448,11 +591,15 @@
     const statusDot = document.getElementById('statusDot');
     const statusText = document.getElementById('statusText');
     const feed = document.getElementById('feed');
-    const bargeAlert = document.getElementById('bargeAlert');
     const vuCanvas = document.getElementById('vuCanvas');
     const vuCtx = vuCanvas.getContext('2d');
+    const stageTitle = document.getElementById('stageTitle');
+    const stageFormula = document.getElementById('stageFormula');
+    const stageSvgArea = document.getElementById('stageSvgArea');
+    const stageInfo = document.getElementById('stageInfo');
+    const diagramTabs = document.getElementById('diagramTabs');
 
-    // Setup Canvas resolution
+    // Setup Canvas
     function resizeCanvas() {
       vuCanvas.width = vuCanvas.clientWidth * window.devicePixelRatio;
       vuCanvas.height = vuCanvas.clientHeight * window.devicePixelRatio;
@@ -465,27 +612,10 @@
       statusText.textContent = text;
     }
 
-    function appendMessage(sender, text, isInterrupted = false, cue = null) {
-      if (isInterrupted) {
-        const div = document.createElement('div');
-        div.className = 'message-interrupted';
-        div.textContent = '⚡ Student Interrupted (Barge-In)';
-        feed.appendChild(div);
-        feed.scrollTop = feed.scrollHeight;
-        return null;
-      }
-
+    function appendMessage(sender, text) {
       const bubble = document.createElement('div');
       bubble.className = `message-bubble ${sender === 'user' ? 'message-user' : 'message-model'}`;
       bubble.innerHTML = `<strong>${sender === 'user' ? 'Student' : 'Teach-R'}:</strong> <span class="content">${escapeHtml(text)}</span>`;
-
-      if (cue) {
-        const cueDiv = document.createElement('div');
-        cueDiv.className = 'message-cue';
-        cueDiv.innerHTML = `<span>🎨 [3D Animation Visualizer]:</span> <span>${escapeHtml(cue)}</span>`;
-        bubble.appendChild(cueDiv);
-      }
-
       feed.appendChild(bubble);
       feed.scrollTop = feed.scrollHeight;
       return bubble;
@@ -497,7 +627,7 @@
       return div.innerHTML;
     }
 
-    // Initialize AudioContext
+    // Audio Context
     function initAudio() {
       if (!audioContext) {
         audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
@@ -507,7 +637,7 @@
       }
     }
 
-    // Flush all queued audio playback on Barge-In
+    // Stop and flush playback queue (Automatic Barge-In)
     function flushAudioBuffer() {
       for (const source of scheduledAudioSources) {
         try {
@@ -517,10 +647,11 @@
       scheduledAudioSources = [];
       audioStartTime = 0;
       isModelSpeaking = false;
-      setStatus('connected', 'Connected');
-
-      bargeAlert.classList.add('visible');
-      setTimeout(() => bargeAlert.classList.remove('visible'), 2000);
+      if (isVoiceModeActive) {
+        setStatus('listening', 'Listening...');
+      } else if (isConnected) {
+        setStatus('connected', 'Connected');
+      }
     }
 
     // Play PCM 24kHz audio chunk
@@ -534,7 +665,6 @@
         bytes[i] = binaryStr.charCodeAt(i);
       }
 
-      // Convert 16-bit PCM little-endian to Float32 [-1.0, 1.0]
       const int16Array = new Int16Array(bytes.buffer);
       const float32Array = new Float32Array(int16Array.length);
       for (let i = 0; i < int16Array.length; i++) {
@@ -562,7 +692,11 @@
         if (index > -1) scheduledAudioSources.splice(index, 1);
         if (scheduledAudioSources.length === 0) {
           isModelSpeaking = false;
-          setStatus('connected', 'Connected');
+          if (isVoiceModeActive) {
+            setStatus('listening', 'Listening...');
+          } else {
+            setStatus('connected', 'Connected');
+          }
         }
       };
 
@@ -589,8 +723,7 @@
         setStatus('connected', 'Connected');
         connectBtn.textContent = 'Disconnect';
         connectBtn.className = 'btn btn-danger';
-        micBtn.disabled = false;
-        bargeBtn.disabled = false;
+        voiceModeBtn.disabled = false;
         sendBtn.disabled = false;
         textPrompt.disabled = false;
       };
@@ -604,10 +737,7 @@
         }
       };
 
-      ws.onclose = () => {
-        handleDisconnect();
-      };
-
+      ws.onclose = () => handleDisconnect();
       ws.onerror = (err) => {
         console.error('WebSocket error:', err);
         handleDisconnect();
@@ -616,38 +746,39 @@
 
     function handleServerMessage(msg) {
       if (msg.type === 'session_started') {
-        appendMessage('model', `Connected to Teach-R (${msg.model}). Voice: ${msg.voice}. How can I assist you today?`);
+        appendMessage('model', `Connected to Teach-R (${msg.model}). Voice: ${msg.voice}. How can I assist you with your learning today?`);
       }
       else if (msg.type === 'audio') {
         playPcmChunk(msg.data);
       }
       else if (msg.type === 'interrupted') {
-        // BARGE-IN EVENT!
+        // AUTOMATIC BARGE-IN EVENT FROM SERVER
         flushAudioBuffer();
-        appendMessage(null, null, true);
-        setStatus('interrupted', 'Barge-In: Yielded to Student');
+        if (currentModelBubble) {
+          currentModelBubble.dataset.finished = 'true';
+          currentModelBubble = null;
+        }
       }
       else if (msg.type === 'user_transcript') {
+        // Full recognized student speech
         appendMessage('user', msg.text);
       }
       else if (msg.type === 'model_transcript') {
+        // Accumulated full text of teacher response
+        const fullText = msg.text || msg.delta;
         if (!currentModelBubble || currentModelBubble.dataset.finished === 'true') {
-          currentModelBubble = appendMessage('model', msg.text);
+          currentModelBubble = appendMessage('model', fullText);
         } else {
-          currentModelBubble.querySelector('.content').textContent = msg.text;
+          currentModelBubble.querySelector('.content').textContent = fullText;
         }
         if (msg.finished) {
           if (currentModelBubble) currentModelBubble.dataset.finished = 'true';
           currentModelBubble = null;
         }
       }
-      else if (msg.type === '3d_cue') {
-        if (currentModelBubble) {
-          const cueDiv = document.createElement('div');
-          cueDiv.className = 'message-cue';
-          cueDiv.innerHTML = `<span>🎨 [3D Animation Visualizer]:</span> <span>${escapeHtml(msg.description)}</span>`;
-          currentModelBubble.appendChild(cueDiv);
-        }
+      else if (msg.type === 'visual_diagram' || msg.type === '3d_cue') {
+        const topic = msg.topic || (msg.description && msg.description.toLowerCase().includes('pulley') ? 'pulley' : 'pulley');
+        renderDiagram(topic, msg.title, msg.description, msg.formula);
       }
       else if (msg.type === 'turn_complete') {
         if (currentModelBubble) {
@@ -662,20 +793,27 @@
 
     function handleDisconnect() {
       isConnected = false;
-      stopMic();
+      stopVoiceMode();
       flushAudioBuffer();
       setStatus('', 'Disconnected');
       connectBtn.textContent = 'Connect Session';
       connectBtn.className = 'btn btn-primary';
-      micBtn.disabled = true;
-      bargeBtn.disabled = true;
+      voiceModeBtn.disabled = true;
       sendBtn.disabled = true;
       textPrompt.disabled = true;
       ws = null;
     }
 
-    // Toggle Mic with 16kHz PCM streaming
-    async function startMic() {
+    // Toggle Voice Mode (Microphone with Automatic Barge-In)
+    async function toggleVoiceMode() {
+      if (isVoiceModeActive) {
+        stopVoiceMode();
+      } else {
+        await startVoiceMode();
+      }
+    }
+
+    async function startVoiceMode() {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
@@ -683,6 +821,7 @@
             sampleRate: 16000,
             echoCancellation: true,
             noiseSuppression: true,
+            autoGainControl: true,
           }
         });
         micStream = stream;
@@ -690,15 +829,25 @@
         const micAudioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
         const source = micAudioContext.createMediaStreamSource(stream);
 
-        // Buffer size 2048 for low latency streaming
         const processor = micAudioContext.createScriptProcessor(2048, 1, 1);
         processor.onaudioprocess = (e) => {
           if (!isConnected || !ws || ws.readyState !== WebSocket.OPEN) return;
 
           const inputData = e.inputBuffer.getChannelData(0);
           
-          // Draw VU meter
-          drawVu(inputData);
+          // Calculate RMS for VU meter and client-side automatic barge-in
+          let sum = 0;
+          for (let i = 0; i < inputData.length; i++) {
+            sum += inputData[i] * inputData[i];
+          }
+          const rms = Math.sqrt(sum / inputData.length);
+          drawVu(rms);
+
+          // AUTOMATIC BARGE-IN: If model is currently speaking and user speaks, stop AI instantly!
+          if (isModelSpeaking && rms > 0.038) {
+            flushAudioBuffer();
+            ws.send(JSON.stringify({ type: 'interrupt', reason: 'auto_voice_barge_in' }));
+          }
 
           // Convert Float32 to 16-bit linear PCM
           const pcmData = new Int16Array(inputData.length);
@@ -707,7 +856,7 @@
             pcmData[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
           }
 
-          // Send raw binary PCM or base64 JSON
+          // Stream binary audio chunk
           ws.send(pcmData.buffer);
         };
 
@@ -715,15 +864,16 @@
         processor.connect(micAudioContext.destination);
         micProcessor = { processor, context: micAudioContext };
 
-        isMicActive = true;
-        micBtn.textContent = 'Mute Mic';
-        micBtn.className = 'btn btn-danger';
+        isVoiceModeActive = true;
+        voiceModeBtn.classList.add('active');
+        voiceModeLabel.textContent = 'Voice Mode (Active)';
+        setStatus('listening', 'Listening to you...');
       } catch (err) {
         alert('Microphone access denied or error: ' + err.message);
       }
     }
 
-    function stopMic() {
+    function stopVoiceMode() {
       if (micStream) {
         micStream.getTracks().forEach(track => track.stop());
         micStream = null;
@@ -733,29 +883,284 @@
         micProcessor.context.close();
         micProcessor = null;
       }
-      isMicActive = false;
-      micBtn.textContent = 'Start Mic';
-      micBtn.className = 'btn btn-primary';
+      isVoiceModeActive = false;
+      voiceModeBtn.classList.remove('active');
+      voiceModeLabel.textContent = 'Voice Mode (Off)';
       vuCtx.clearRect(0, 0, vuCanvas.width, vuCanvas.height);
+      if (isConnected) setStatus('connected', 'Connected');
     }
 
-    // Draw VU level
-    function drawVu(float32Array) {
-      let sum = 0;
-      for (let i = 0; i < float32Array.length; i++) {
-        sum += float32Array[i] * float32Array[i];
-      }
-      const rms = Math.min(1, Math.sqrt(sum / float32Array.length) * 4);
-
+    function drawVu(rms) {
       vuCtx.clearRect(0, 0, vuCanvas.width, vuCanvas.height);
+      const normalized = Math.min(1, rms * 4.5);
       const gradient = vuCtx.createLinearGradient(0, 0, vuCanvas.width, 0);
       gradient.addColorStop(0, '#38bdf8');
       gradient.addColorStop(0.7, '#10b981');
       gradient.addColorStop(1, '#ef4444');
 
       vuCtx.fillStyle = gradient;
-      vuCtx.fillRect(0, 0, vuCanvas.width * rms, vuCanvas.height);
+      vuCtx.fillRect(0, 0, vuCanvas.width * normalized, vuCanvas.height);
     }
+
+    // Interactive Diagrams Catalog & Generator
+    const DIAGRAMS = {
+      pulley: {
+        title: "Movable Pulley System: Mechanical Advantage",
+        formula: "Effort = Load / 2  (Mechanical Advantage = 2)",
+        info: "In this movable pulley system, the load weight is supported equally by two vertical rope strands. This divides the required pulling force in half, reducing the effort by 50%!",
+        render: () => `
+          <svg viewBox="0 0 400 340" width="100%" height="100%">
+            <!-- Ceiling Support -->
+            <rect x="50" y="20" width="300" height="12" fill="#334155" rx="3"/>
+            <line x1="60" y1="20" x2="70" y2="10" stroke="#64748b" stroke-width="2"/>
+            <line x1="120" y1="20" x2="130" y2="10" stroke="#64748b" stroke-width="2"/>
+            <line x1="180" y1="20" x2="190" y2="10" stroke="#64748b" stroke-width="2"/>
+            <line x1="240" y1="20" x2="250" y2="10" stroke="#64748b" stroke-width="2"/>
+            <line x1="300" y1="20" x2="310" y2="10" stroke="#64748b" stroke-width="2"/>
+
+            <!-- Fixed Pulley 1 (Top Left) -->
+            <g transform="translate(130, 65)">
+              <line x1="0" y1="-33" x2="0" y2="0" stroke="#94a3b8" stroke-width="4"/>
+              <circle cx="0" cy="0" r="28" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+              <circle cx="0" cy="0" r="6" fill="#f8fafc"/>
+              <g class="wheel-rotate">
+                <line x1="-24" y1="0" x2="24" y2="0" stroke="#38bdf8" stroke-width="2"/>
+                <line x1="0" y1="-24" x2="0" y2="24" stroke="#38bdf8" stroke-width="2"/>
+              </g>
+            </g>
+
+            <!-- Movable Pulley 2 (Bottom Center, connected to load) -->
+            <g transform="translate(200, 180)">
+              <circle cx="0" cy="0" r="28" fill="#1e293b" stroke="#a855f7" stroke-width="4"/>
+              <circle cx="0" cy="0" r="6" fill="#f8fafc"/>
+              <g class="wheel-rotate-rev">
+                <line x1="-24" y1="0" x2="24" y2="0" stroke="#a855f7" stroke-width="2"/>
+                <line x1="0" y1="-24" x2="0" y2="24" stroke="#a855f7" stroke-width="2"/>
+              </g>
+              <!-- Hook & Load -->
+              <line x1="0" y1="28" x2="0" y2="50" stroke="#cbd5e1" stroke-width="4"/>
+              <rect x="-35" y="50" width="70" height="50" rx="8" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+              <text x="0" y="80" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">LOAD 100 N</text>
+            </g>
+
+            <!-- Ceiling Anchor for Rope (Top Right) -->
+            <circle cx="228" cy="32" r="5" fill="#f8fafc"/>
+            <text x="238" y="36" fill="#94a3b8" font-size="11">Anchor</text>
+
+            <!-- Rope Path (Animated Flow) -->
+            <path class="rope-dash" d="M 102 65 L 102 240 M 102 65 A 28 28 0 0 1 158 65 L 172 180 A 28 28 0 0 0 228 180 L 228 32" fill="none" stroke="#fbbf24" stroke-width="3"/>
+
+            <!-- Effort Arrow on Pulling Side -->
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
+              </marker>
+              <marker id="arrow-tension" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+              </marker>
+            </defs>
+
+            <line x1="102" y1="220" x2="102" y2="280" stroke="#10b981" stroke-width="3" marker-end="url(#arrow)"/>
+            <text x="35" y="260" fill="#10b981" font-weight="700" font-size="13">EFFORT: 50 N</text>
+
+            <!-- Tension Vector Arrows on Supporting Strands -->
+            <line x1="162" y1="140" x2="162" y2="105" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-tension)"/>
+            <text x="170" y="125" fill="#38bdf8" font-size="11" font-weight="600">T₁ = 50N</text>
+
+            <line x1="238" y1="140" x2="238" y2="105" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-tension)"/>
+            <text x="246" y="125" fill="#38bdf8" font-size="11" font-weight="600">T₂ = 50N</text>
+
+            <!-- Mechanical Advantage Badge -->
+            <rect x="250" y="270" width="135" height="42" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="317" y="288" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600">Mechanical Adv.</text>
+            <text x="317" y="304" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">MA = 2 (50% Effort)</text>
+          </svg>
+        `
+      },
+      photosynthesis: {
+        title: "Photosynthesis: Solar Energy & Glucose Synthesis",
+        formula: "6CO₂ + 6H₂O + Sunlight ➔ C₆H₁₂O₆ + 6O₂",
+        info: "Chloroplasts inside plant cells capture photons to split water molecules (light reaction) and fix carbon dioxide into glucose molecules (Calvin cycle).",
+        render: () => `
+          <svg viewBox="0 0 400 320" width="100%" height="100%">
+            <!-- Sun & Rays -->
+            <g transform="translate(60, 60)">
+              <circle cx="0" cy="0" r="28" fill="#fbbf24" stroke="#f59e0b" stroke-width="4"/>
+              <text x="0" y="5" text-anchor="middle" fill="#090d16" font-weight="800" font-size="10">SUN</text>
+              <line x1="32" y1="20" x2="80" y2="60" stroke="#fef08a" stroke-width="3" stroke-dasharray="4 3"/>
+              <line x1="20" y1="32" x2="60" y2="85" stroke="#fef08a" stroke-width="3" stroke-dasharray="4 3"/>
+            </g>
+
+            <!-- Large Chloroplast Organelle -->
+            <ellipse cx="230" cy="160" rx="135" ry="90" fill="#064e3b" stroke="#10b981" stroke-width="4"/>
+            <text x="230" y="105" text-anchor="middle" fill="#a7f3d0" font-weight="700" font-size="12">CHLOROPLAST</text>
+
+            <!-- Thylakoid Stacks (Grana) -->
+            <g transform="translate(170, 150)">
+              <rect x="0" y="0" width="40" height="8" rx="3" fill="#10b981"/>
+              <rect x="0" y="12" width="40" height="8" rx="3" fill="#10b981"/>
+              <rect x="0" y="24" width="40" height="8" rx="3" fill="#10b981"/>
+              <text x="20" y="44" text-anchor="middle" fill="#6ee7b7" font-size="9">Thylakoids</text>
+            </g>
+
+            <!-- Calvin Cycle Loop -->
+            <g transform="translate(280, 160)">
+              <circle cx="0" cy="0" r="24" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5 3"/>
+              <text x="0" y="4" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">Calvin</text>
+              <text x="0" y="16" text-anchor="middle" fill="#38bdf8" font-size="9">Cycle</text>
+            </g>
+
+            <!-- Inputs / Outputs -->
+            <text x="70" y="200" fill="#38bdf8" font-weight="700" font-size="12">➔ H₂O (Water)</text>
+            <text x="70" y="225" fill="#cbd5e1" font-weight="700" font-size="12">➔ CO₂ (Carbon)</text>
+            <text x="250" y="280" fill="#10b981" font-weight="700" font-size="13">➔ C₆H₁₂O₆ (Glucose)</text>
+            <text x="280" y="55" fill="#f87171" font-weight="700" font-size="13">➔ O₂ (Oxygen)</text>
+          </svg>
+        `
+      },
+      atom: {
+        title: "Atomic Structure: Quantized Orbitals",
+        formula: "E_n = -13.6 eV / n²  (Bohr Shells)",
+        info: "The central nucleus holds protons and neutrons, while electrons orbit in quantized, discrete energy levels (K, L, M shells).",
+        render: () => `
+          <svg viewBox="0 0 400 320" width="100%" height="100%">
+            <!-- Orbit 1 -->
+            <ellipse cx="200" cy="160" rx="140" ry="45" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4" transform="rotate(25 200 160)"/>
+            <!-- Orbit 2 -->
+            <ellipse cx="200" cy="160" rx="140" ry="45" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4 4" transform="rotate(-35 200 160)"/>
+            <!-- Orbit 3 -->
+            <ellipse cx="200" cy="160" rx="140" ry="45" fill="none" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 4" transform="rotate(85 200 160)"/>
+
+            <!-- Orbiting Electron Particles -->
+            <circle cx="80" cy="120" r="6" fill="#38bdf8" filter="drop-shadow(0 0 6px #38bdf8)"/>
+            <text x="75" y="110" fill="#38bdf8" font-size="10" font-weight="700">e⁻</text>
+
+            <circle cx="310" cy="115" r="6" fill="#a855f7" filter="drop-shadow(0 0 6px #a855f7)"/>
+            <text x="320" y="115" fill="#a855f7" font-size="10" font-weight="700">e⁻</text>
+
+            <circle cx="210" cy="30" r="6" fill="#10b981" filter="drop-shadow(0 0 6px #10b981)"/>
+            <text x="220" y="32" fill="#10b981" font-size="10" font-weight="700">e⁻</text>
+
+            <!-- Dense Nucleus -->
+            <circle cx="200" cy="160" r="28" fill="#e11d48" stroke="#f43f5e" stroke-width="3"/>
+            <circle cx="193" cy="155" r="10" fill="#fbbf24"/>
+            <circle cx="207" cy="157" r="10" fill="#3b82f6"/>
+            <circle cx="200" cy="168" r="10" fill="#fbbf24"/>
+            <text x="200" y="210" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Nucleus (p⁺ + n⁰)</text>
+          </svg>
+        `
+      },
+      gravity: {
+        title: "Gravity: General Relativity Spacetime Curvature",
+        formula: "G_μν = (8πG / c⁴) · T_μν",
+        info: "Mass tells spacetime how to curve, and curved spacetime tells mass how to move. Planets follow geodesic orbits along this fabric.",
+        render: () => `
+          <svg viewBox="0 0 400 320" width="100%" height="100%">
+            <!-- Warped Mesh Grid -->
+            <g stroke="#1e293b" stroke-width="1.5" fill="none">
+              <path d="M 30 100 Q 200 240 370 100"/>
+              <path d="M 30 140 Q 200 260 370 140"/>
+              <path d="M 30 180 Q 200 275 370 180"/>
+              <path d="M 80 40 Q 150 200 120 280"/>
+              <path d="M 160 40 Q 190 230 180 290"/>
+              <path d="M 240 40 Q 210 230 220 290"/>
+              <path d="M 320 40 Q 250 200 280 280"/>
+            </g>
+
+            <!-- Central Massive Sun -->
+            <circle cx="200" cy="190" r="32" fill="#f59e0b" stroke="#fbbf24" stroke-width="4"/>
+            <text x="200" y="195" text-anchor="middle" fill="#090d16" font-weight="800" font-size="11">MASS (M)</text>
+
+            <!-- Orbit Ellipse -->
+            <ellipse cx="200" cy="180" rx="140" ry="50" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+
+            <!-- Planet -->
+            <circle cx="320" cy="165" r="10" fill="#0ea5e9" stroke="#38bdf8" stroke-width="2"/>
+            <text x="320" y="150" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">Orbiting Body</text>
+          </svg>
+        `
+      },
+      dna: {
+        title: "DNA Double Helix: Molecular Base Pairs",
+        formula: "Adenine = Thymine | Guanine ≡ Cytosine",
+        info: "Two antiparallel helical strands linked together by complementary hydrogen bonds between nucleotide bases.",
+        render: () => `
+          <svg viewBox="0 0 400 320" width="100%" height="100%">
+            <g transform="translate(100, 30)">
+              <!-- Base Rungs -->
+              ${Array.from({ length: 9 }).map((_, i) => {
+                const y = i * 28 + 15;
+                const width = Math.sin(i * 0.75) * 60;
+                const x1 = 100 - width;
+                const x2 = 100 + width;
+                const colors = ['#38bdf8', '#a855f7', '#10b981', '#f43f5e'];
+                const c = colors[i % colors.length];
+                return `
+                  <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="${x1}" cy="${y}" r="6" fill="#0284c7"/>
+                  <circle cx="${x2}" cy="${y}" r="6" fill="#9333ea"/>
+                `;
+              }).join('')}
+            </g>
+            <text x="280" y="110" fill="#38bdf8" font-weight="700" font-size="12">● Adenine (A)</text>
+            <text x="280" y="135" fill="#f43f5e" font-weight="700" font-size="12">● Thymine (T)</text>
+            <text x="280" y="160" fill="#10b981" font-weight="700" font-size="12">● Guanine (G)</text>
+            <text x="280" y="185" fill="#a855f7" font-weight="700" font-size="12">● Cytosine (C)</text>
+          </svg>
+        `
+      },
+      lever: {
+        title: "Mechanical Lever & Torque Equilibrium",
+        formula: "Effort × Effort Arm = Load × Load Arm",
+        info: "Levers multiply force through a fulcrum pivot, allowing a smaller effort applied across a longer distance to lift a heavy load.",
+        render: () => `
+          <svg viewBox="0 0 400 320" width="100%" height="100%">
+            <!-- Ground Line -->
+            <line x1="40" y1="240" x2="360" y2="240" stroke="#334155" stroke-width="4"/>
+
+            <!-- Fulcrum Pivot Triangle -->
+            <polygon points="170,240 190,190 210,240" fill="#f59e0b" stroke="#fbbf24" stroke-width="2"/>
+            <text x="190" y="260" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">Fulcrum</text>
+
+            <!-- Lever Beam -->
+            <rect x="50" y="180" width="300" height="12" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+
+            <!-- Heavy Load on Left -->
+            <rect x="65" y="125" width="55" height="55" rx="6" fill="#e11d48" stroke="#f43f5e" stroke-width="2"/>
+            <text x="92" y="157" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">LOAD</text>
+
+            <!-- Downward Effort on Right -->
+            <line x1="330" y1="120" x2="330" y2="175" stroke="#10b981" stroke-width="4" marker-end="url(#arrow)"/>
+            <text x="330" y="110" text-anchor="middle" fill="#10b981" font-weight="700" font-size="12">EFFORT</text>
+          </svg>
+        `
+      }
+    };
+
+    function renderDiagram(topic, titleOverride, infoOverride, formulaOverride) {
+      activeTopic = topic.toLowerCase();
+      const diagram = DIAGRAMS[activeTopic] || DIAGRAMS['pulley'];
+
+      stageTitle.textContent = titleOverride || diagram.title;
+      stageFormula.textContent = formulaOverride || diagram.formula;
+      stageInfo.textContent = infoOverride || diagram.info;
+      stageSvgArea.innerHTML = diagram.render();
+
+      // Highlight corresponding tab
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.topic === activeTopic);
+      });
+    }
+
+    // Tab switcher events
+    diagramTabs.addEventListener('click', (e) => {
+      if (e.target.classList.contains('tab-btn')) {
+        renderDiagram(e.target.dataset.topic);
+      }
+    });
+
+    // Initial render
+    renderDiagram('pulley');
 
     // Event Listeners
     connectBtn.addEventListener('click', () => {
@@ -767,20 +1172,7 @@
       }
     });
 
-    micBtn.addEventListener('click', () => {
-      if (isMicActive) {
-        stopMic();
-      } else {
-        startMic();
-      }
-    });
-
-    bargeBtn.addEventListener('click', () => {
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        flushAudioBuffer();
-        ws.send(JSON.stringify({ type: 'interrupt', reason: 'manual_barge_in' }));
-      }
-    });
+    voiceModeBtn.addEventListener('click', toggleVoiceMode);
 
     sendBtn.addEventListener('click', sendQuestion);
     textPrompt.addEventListener('keydown', (e) => {
