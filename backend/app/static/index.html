@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teach-R | Gemini Live 3.8 Voice & Barge-In Playground</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: rgba(22, 28, 45, 0.85);
+      --border: #1e293b;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --accent: #a855f7;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+    }
+
+    header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(11, 15, 25, 0.7);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .status-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .status-dot.connected { background: var(--success); box-shadow: 0 0 10px var(--success); }
+    .status-dot.speaking { background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 1s infinite; }
+    .status-dot.interrupted { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    main {
+      flex: 1;
+      padding: 1.5rem 2rem;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 1.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #0b0f19;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.1);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f87171, var(--danger));
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) {
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-barge {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0b0f19;
+      font-weight: 700;
+    }
+    .btn-barge:hover:not(:disabled) {
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    /* Waveform visualizer */
+    .visualizer-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #090d16;
+      height: 70px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Conversation feed */
+    .conversation-container {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      height: 600px;
+    }
+
+    .feed {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding-right: 0.5rem;
+    }
+
+    .message-bubble {
+      padding: 0.9rem 1.1rem;
+      border-radius: 12px;
+      max-width: 80%;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      position: relative;
+    }
+
+    .message-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border-bottom-right-radius: 2px;
+    }
+
+    .message-model {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      color: #f1f5f9;
+      border-bottom-left-radius: 2px;
+    }
+
+    .message-cue {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #c084fc;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .message-interrupted {
+      align-self: center;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #f87171;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .chat-bar {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .barge-alert {
+      display: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .barge-alert.visible {
+      display: block;
+      animation: pulse 0.8s infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-badge">T</div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="brand-title">Teach-R Live Studio</span>
+          <span class="brand-tag">Gemini Live 3.8</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-container">
+      <div class="status-pill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Disconnected</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Panel: Controls & Audio Settings -->
+    <div class="card">
+      <h3><span>🎙️</span> Session Settings</h3>
+
+      <div class="form-group">
+        <label for="voiceSelect">Voice Persona</label>
+        <select id="voiceSelect">
+          <option value="Puck" selected>Puck (Upbeat, Energetic)</option>
+          <option value="Charon">Charon (Informative, Steady)</option>
+          <option value="Aoede">Aoede (Breezy, Clear)</option>
+          <option value="Fenrir">Fenrir (Excitable, Vivid)</option>
+          <option value="Kore">Kore (Firm, Confident)</option>
+          <option value="Zephyr">Zephyr (Reassuring)</option>
+          <option value="Orus">Orus (Articulate)</option>
+          <option value="Leda">Leda (Crisp)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="modelSelect">Live Model</label>
+        <select id="modelSelect">
+          <option value="gemini-3.8-live" selected>gemini-3.8-live (Recommended)</option>
+          <option value="gemini-2.5-flash-native-audio-preview-12-2025">gemini-2.5-flash-native-audio</option>
+          <option value="gemini-2.0-flash-exp">gemini-2.0-flash-exp</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="flex-direction: row; align-items: center; justify-content: space-between;">
+        <label for="mockMode" style="cursor: pointer;">Force Mock Mode</label>
+        <input type="checkbox" id="mockMode" style="width: 18px; height: 18px; cursor: pointer;">
+      </div>
+
+      <button class="btn btn-primary" id="connectBtn">Connect Session</button>
+
+      <hr style="border: 0; border-top: 1px solid var(--border);">
+
+      <h3><span>⚡</span> Live Barge-In & Mic</h3>
+
+      <div class="controls-grid">
+        <button class="btn btn-primary" id="micBtn" disabled>Start Mic</button>
+        <button class="btn btn-barge" id="bargeBtn" disabled>Barge-In (Interrupt)</button>
+      </div>
+
+      <div class="form-group">
+        <label>Microphone Audio Level</label>
+        <div class="visualizer-box">
+          <canvas id="vuCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="barge-alert" id="bargeAlert">
+        ⚡ Interrupted! Audio flushed via Barge-in
+      </div>
+    </div>
+
+    <!-- Right Panel: Interactive Tutor Conversation Feed -->
+    <div class="card conversation-container">
+      <h3><span>💬</span> Live Tutoring Stream & Recognition</h3>
+
+      <div class="feed" id="feed">
+        <div class="message-bubble message-model">
+          <strong>Teach-R:</strong> Connect to begin interactive tutoring. You can ask any question by voice or text. You can interrupt (barge-in) whenever I'm speaking!
+        </div>
+      </div>
+
+      <div class="chat-bar">
+        <input type="text" id="textPrompt" placeholder="Type a doubt or question (e.g. 'Explain how photosynthesis works')" disabled>
+        <button class="btn btn-primary" id="sendBtn" disabled>Ask</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // State
+    let ws = null;
+    let audioContext = null;
+    let micStream = null;
+    let micProcessor = null;
+    let isConnected = false;
+    let isMicActive = false;
+    let isModelSpeaking = false;
+    let currentModelBubble = null;
+    let scheduledAudioSources = [];
+    let audioStartTime = 0;
+
+    // DOM Elements
+    const connectBtn = document.getElementById('connectBtn');
+    const micBtn = document.getElementById('micBtn');
+    const bargeBtn = document.getElementById('bargeBtn');
+    const sendBtn = document.getElementById('sendBtn');
+    const textPrompt = document.getElementById('textPrompt');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const modelSelect = document.getElementById('modelSelect');
+    const mockMode = document.getElementById('mockMode');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const feed = document.getElementById('feed');
+    const bargeAlert = document.getElementById('bargeAlert');
+    const vuCanvas = document.getElementById('vuCanvas');
+    const vuCtx = vuCanvas.getContext('2d');
+
+    // Setup Canvas resolution
+    function resizeCanvas() {
+      vuCanvas.width = vuCanvas.clientWidth * window.devicePixelRatio;
+      vuCanvas.height = vuCanvas.clientHeight * window.devicePixelRatio;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function setStatus(state, text) {
+      statusDot.className = 'status-dot ' + state;
+      statusText.textContent = text;
+    }
+
+    function appendMessage(sender, text, isInterrupted = false, cue = null) {
+      if (isInterrupted) {
+        const div = document.createElement('div');
+        div.className = 'message-interrupted';
+        div.textContent = '⚡ Student Interrupted (Barge-In)';
+        feed.appendChild(div);
+        feed.scrollTop = feed.scrollHeight;
+        return null;
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = `message-bubble ${sender === 'user' ? 'message-user' : 'message-model'}`;
+      bubble.innerHTML = `<strong>${sender === 'user' ? 'Student' : 'Teach-R'}:</strong> <span class="content">${escapeHtml(text)}</span>`;
+
+      if (cue) {
+        const cueDiv = document.createElement('div');
+        cueDiv.className = 'message-cue';
+        cueDiv.innerHTML = `<span>🎨 [3D Animation Visualizer]:</span> <span>${escapeHtml(cue)}</span>`;
+        bubble.appendChild(cueDiv);
+      }
+
+      feed.appendChild(bubble);
+      feed.scrollTop = feed.scrollHeight;
+      return bubble;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Initialize AudioContext
+    function initAudio() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+      }
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+    }
+
+    // Flush all queued audio playback on Barge-In
+    function flushAudioBuffer() {
+      for (const source of scheduledAudioSources) {
+        try {
+          source.stop();
+        } catch (e) {}
+      }
+      scheduledAudioSources = [];
+      audioStartTime = 0;
+      isModelSpeaking = false;
+      setStatus('connected', 'Connected');
+
+      bargeAlert.classList.add('visible');
+      setTimeout(() => bargeAlert.classList.remove('visible'), 2000);
+    }
+
+    // Play PCM 24kHz audio chunk
+    function playPcmChunk(base64Data) {
+      if (!audioContext) initAudio();
+
+      const binaryStr = atob(base64Data);
+      const len = binaryStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      // Convert 16-bit PCM little-endian to Float32 [-1.0, 1.0]
+      const int16Array = new Int16Array(bytes.buffer);
+      const float32Array = new Float32Array(int16Array.length);
+      for (let i = 0; i < int16Array.length; i++) {
+        float32Array[i] = int16Array[i] / 32768.0;
+      }
+
+      const audioBuffer = audioContext.createBuffer(1, float32Array.length, 24000);
+      audioBuffer.copyToChannel(float32Array, 0);
+
+      const source = audioContext.createBufferSource();
+      source.buffer = audioBuffer;
+      source.connect(audioContext.destination);
+
+      const now = audioContext.currentTime;
+      if (audioStartTime < now) {
+        audioStartTime = now;
+      }
+
+      source.start(audioStartTime);
+      scheduledAudioSources.push(source);
+      audioStartTime += audioBuffer.duration;
+
+      source.onended = () => {
+        const index = scheduledAudioSources.indexOf(source);
+        if (index > -1) scheduledAudioSources.splice(index, 1);
+        if (scheduledAudioSources.length === 0) {
+          isModelSpeaking = false;
+          setStatus('connected', 'Connected');
+        }
+      };
+
+      isModelSpeaking = true;
+      setStatus('speaking', 'Teach-R Speaking...');
+    }
+
+    // Connect WebSocket
+    function connectWebSocket() {
+      initAudio();
+
+      const voice = voiceSelect.value;
+      const model = modelSelect.value;
+      const isMock = mockMode.checked;
+
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${protocol}//${window.location.host}/ws/live?voice=${voice}&model=${model}&mock=${isMock}`;
+
+      setStatus('connected', 'Connecting...');
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        isConnected = true;
+        setStatus('connected', 'Connected');
+        connectBtn.textContent = 'Disconnect';
+        connectBtn.className = 'btn btn-danger';
+        micBtn.disabled = false;
+        bargeBtn.disabled = false;
+        sendBtn.disabled = false;
+        textPrompt.disabled = false;
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          handleServerMessage(msg);
+        } catch (e) {
+          console.error('Failed to parse WebSocket message:', e);
+        }
+      };
+
+      ws.onclose = () => {
+        handleDisconnect();
+      };
+
+      ws.onerror = (err) => {
+        console.error('WebSocket error:', err);
+        handleDisconnect();
+      };
+    }
+
+    function handleServerMessage(msg) {
+      if (msg.type === 'session_started') {
+        appendMessage('model', `Connected to Teach-R (${msg.model}). Voice: ${msg.voice}. How can I assist you today?`);
+      }
+      else if (msg.type === 'audio') {
+        playPcmChunk(msg.data);
+      }
+      else if (msg.type === 'interrupted') {
+        // BARGE-IN EVENT!
+        flushAudioBuffer();
+        appendMessage(null, null, true);
+        setStatus('interrupted', 'Barge-In: Yielded to Student');
+      }
+      else if (msg.type === 'user_transcript') {
+        appendMessage('user', msg.text);
+      }
+      else if (msg.type === 'model_transcript') {
+        if (!currentModelBubble || currentModelBubble.dataset.finished === 'true') {
+          currentModelBubble = appendMessage('model', msg.text);
+        } else {
+          currentModelBubble.querySelector('.content').textContent = msg.text;
+        }
+        if (msg.finished) {
+          if (currentModelBubble) currentModelBubble.dataset.finished = 'true';
+          currentModelBubble = null;
+        }
+      }
+      else if (msg.type === '3d_cue') {
+        if (currentModelBubble) {
+          const cueDiv = document.createElement('div');
+          cueDiv.className = 'message-cue';
+          cueDiv.innerHTML = `<span>🎨 [3D Animation Visualizer]:</span> <span>${escapeHtml(msg.description)}</span>`;
+          currentModelBubble.appendChild(cueDiv);
+        }
+      }
+      else if (msg.type === 'turn_complete') {
+        if (currentModelBubble) {
+          currentModelBubble.dataset.finished = 'true';
+          currentModelBubble = null;
+        }
+      }
+      else if (msg.type === 'error') {
+        appendMessage('model', `[Error]: ${msg.message}`);
+      }
+    }
+
+    function handleDisconnect() {
+      isConnected = false;
+      stopMic();
+      flushAudioBuffer();
+      setStatus('', 'Disconnected');
+      connectBtn.textContent = 'Connect Session';
+      connectBtn.className = 'btn btn-primary';
+      micBtn.disabled = true;
+      bargeBtn.disabled = true;
+      sendBtn.disabled = true;
+      textPrompt.disabled = true;
+      ws = null;
+    }
+
+    // Toggle Mic with 16kHz PCM streaming
+    async function startMic() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            sampleRate: 16000,
+            echoCancellation: true,
+            noiseSuppression: true,
+          }
+        });
+        micStream = stream;
+
+        const micAudioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        const source = micAudioContext.createMediaStreamSource(stream);
+
+        // Buffer size 2048 for low latency streaming
+        const processor = micAudioContext.createScriptProcessor(2048, 1, 1);
+        processor.onaudioprocess = (e) => {
+          if (!isConnected || !ws || ws.readyState !== WebSocket.OPEN) return;
+
+          const inputData = e.inputBuffer.getChannelData(0);
+          
+          // Draw VU meter
+          drawVu(inputData);
+
+          // Convert Float32 to 16-bit linear PCM
+          const pcmData = new Int16Array(inputData.length);
+          for (let i = 0; i < inputData.length; i++) {
+            const s = Math.max(-1, Math.min(1, inputData[i]));
+            pcmData[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+          }
+
+          // Send raw binary PCM or base64 JSON
+          ws.send(pcmData.buffer);
+        };
+
+        source.connect(processor);
+        processor.connect(micAudioContext.destination);
+        micProcessor = { processor, context: micAudioContext };
+
+        isMicActive = true;
+        micBtn.textContent = 'Mute Mic';
+        micBtn.className = 'btn btn-danger';
+      } catch (err) {
+        alert('Microphone access denied or error: ' + err.message);
+      }
+    }
+
+    function stopMic() {
+      if (micStream) {
+        micStream.getTracks().forEach(track => track.stop());
+        micStream = null;
+      }
+      if (micProcessor) {
+        micProcessor.processor.disconnect();
+        micProcessor.context.close();
+        micProcessor = null;
+      }
+      isMicActive = false;
+      micBtn.textContent = 'Start Mic';
+      micBtn.className = 'btn btn-primary';
+      vuCtx.clearRect(0, 0, vuCanvas.width, vuCanvas.height);
+    }
+
+    // Draw VU level
+    function drawVu(float32Array) {
+      let sum = 0;
+      for (let i = 0; i < float32Array.length; i++) {
+        sum += float32Array[i] * float32Array[i];
+      }
+      const rms = Math.min(1, Math.sqrt(sum / float32Array.length) * 4);
+
+      vuCtx.clearRect(0, 0, vuCanvas.width, vuCanvas.height);
+      const gradient = vuCtx.createLinearGradient(0, 0, vuCanvas.width, 0);
+      gradient.addColorStop(0, '#38bdf8');
+      gradient.addColorStop(0.7, '#10b981');
+      gradient.addColorStop(1, '#ef4444');
+
+      vuCtx.fillStyle = gradient;
+      vuCtx.fillRect(0, 0, vuCanvas.width * rms, vuCanvas.height);
+    }
+
+    // Event Listeners
+    connectBtn.addEventListener('click', () => {
+      if (isConnected) {
+        if (ws) ws.close();
+        handleDisconnect();
+      } else {
+        connectWebSocket();
+      }
+    });
+
+    micBtn.addEventListener('click', () => {
+      if (isMicActive) {
+        stopMic();
+      } else {
+        startMic();
+      }
+    });
+
+    bargeBtn.addEventListener('click', () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        flushAudioBuffer();
+        ws.send(JSON.stringify({ type: 'interrupt', reason: 'manual_barge_in' }));
+      }
+    });
+
+    sendBtn.addEventListener('click', sendQuestion);
+    textPrompt.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendQuestion();
+    });
+
+    function sendQuestion() {
+      const q = textPrompt.value.trim();
+      if (!q || !ws || ws.readyState !== WebSocket.OPEN) return;
+
+      appendMessage('user', q);
+      ws.send(JSON.stringify({ type: 'text', text: q }));
+      textPrompt.value = '';
+    }
+  </script>
+</body>
+</html>
