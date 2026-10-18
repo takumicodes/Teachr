@@ -132,7 +132,13 @@ class MockLiveSession:
                 "formula": diagram_data.get("formula", diagram_info.get("formula")),
                 "description": diagram_data.get("description", diagram_info.get("description")),
                 "svg": diagram_data.get("svg"),
+                "web_diagram_url": diagram_data.get("web_diagram_url"),
+                "interactive_simulation": diagram_data.get("interactive_simulation"),
+                "has_internet_visual": diagram_data.get("has_internet_visual", False),
+                "summary": diagram_data.get("summary", ""),
+                "source": diagram_data.get("source"),
             })
+
 
         await self.speak_phrase(answer, visual_cue=cue)
 

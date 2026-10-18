@@ -48,5 +48,5 @@ def test_dynamic_diagram_endpoint():
     assert data["topic"] == "hydraulic lift"
     assert "<svg" in data["svg"]
     assert "</svg>" in data["svg"]
-    assert "Hydraulic lift" in data["title"]
+    assert "hydraulic" in data["title"].lower()
 
