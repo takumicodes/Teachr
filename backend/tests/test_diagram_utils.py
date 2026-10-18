@@ -33,3 +33,17 @@ def test_extract_diagram_photosynthesis():
     cue = extract_diagram_cue(text)
     assert cue is not None
     assert cue["topic"] == "photosynthesis"
+
+
+def test_extract_diagram_arbitrary_topic():
+    # Test that ANY arbitrary topic is extracted dynamically
+    text = "Please make a diagram of hydraulic press and then explain"
+    cue = extract_diagram_cue(text)
+    assert cue is not None
+    assert "hydraulic press" in cue["topic"]
+
+    text2 = "Explain electric motor with a diagram"
+    cue2 = extract_diagram_cue(text2)
+    assert cue2 is not None
+    assert "electric motor" in cue2["topic"]
+

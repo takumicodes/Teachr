@@ -51,3 +51,13 @@ async def get_config():
         "bytes_per_sample": settings.BYTES_PER_SAMPLE,
         "allow_mock_fallback": settings.ALLOW_MOCK_FALLBACK,
     }
+
+
+@router.get("/diagram")
+async def get_dynamic_diagram(topic: str, query: str = ""):
+    """Generates an educational SVG diagram dynamically for ANY topic."""
+    from app.core.diagram_generator import generate_educational_diagram
+
+    diagram_data = await generate_educational_diagram(topic=topic, query=query)
+    return diagram_data
+

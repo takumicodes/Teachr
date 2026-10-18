@@ -120,14 +120,22 @@ class MockLiveSession:
             cue = "3D interactive conceptual breakdown map"
 
         from app.core.diagram_utils import extract_diagram_cue
+        from app.core.diagram_generator import generate_educational_diagram
         diagram_info = extract_diagram_cue(text) or extract_diagram_cue(cue)
         if diagram_info and self.on_message:
+            topic = diagram_info.get("topic")
+            diagram_data = await generate_educational_diagram(topic=topic, query=text)
             await self.on_message({
-                "type": "visual_diagram",
-                **diagram_info,
+                "type": "render_diagram",
+                "topic": topic,
+                "title": diagram_data.get("title", diagram_info.get("title")),
+                "formula": diagram_data.get("formula", diagram_info.get("formula")),
+                "description": diagram_data.get("description", diagram_info.get("description")),
+                "svg": diagram_data.get("svg"),
             })
 
         await self.speak_phrase(answer, visual_cue=cue)
+
 
 
     async def interrupt(self, reason: str = "barge_in"):

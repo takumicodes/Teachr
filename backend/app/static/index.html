@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Teach-R | Advanced AI Interactive Tutor with 3D Visuals & Live Voice</title>
+  <title>Teach-R | Advanced AI Interactive Tutor with Dynamic Visuals & Live Voice</title>
   <style>
     :root {
       --bg: #090d16;
@@ -118,7 +118,7 @@
       flex: 1;
       padding: 1.25rem 1.75rem;
       display: grid;
-      grid-template-columns: 290px 1.2fr 1fr;
+      grid-template-columns: 290px 1.25fr 1fr;
       gap: 1.25rem;
       max-width: 1700px;
       margin: 0 auto;
@@ -208,6 +208,7 @@
       color: #fff;
     }
 
+    /* Voice Mode Button with MIC Icon (100% Automatic Barge-In) */
     .btn-voice-mode {
       background: linear-gradient(135deg, #1e293b, #334155);
       color: var(--text);
@@ -223,6 +224,7 @@
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
       position: relative;
+      transition: all 0.2s;
     }
 
     .btn-voice-mode.active {
@@ -248,7 +250,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       background: #060911;
-      height: 60px;
+      height: 55px;
       position: relative;
       overflow: hidden;
     }
@@ -303,28 +305,13 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
     }
 
-    .message-cue-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: rgba(168, 85, 247, 0.15);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      color: #c084fc;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      margin-top: 0.6rem;
-      cursor: pointer;
-    }
-
     .chat-bar {
       display: flex;
       gap: 0.75rem;
       margin-top: 0.8rem;
     }
 
-    /* 3D Visual Stage */
+    /* Visual Stage */
     .visual-stage-container {
       display: flex;
       flex-direction: column;
@@ -332,44 +319,56 @@
       min-height: 580px;
     }
 
-    .diagram-tabs {
-      display: flex;
-      gap: 0.4rem;
-      overflow-x: auto;
-      padding-bottom: 0.4rem;
-    }
-
-    .tab-btn {
-      padding: 0.35rem 0.75rem;
-      font-size: 0.78rem;
-      font-weight: 600;
-      border-radius: 6px;
-      background: #1e293b;
-      color: #94a3b8;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #090d16;
-      border-color: var(--primary);
-    }
-
-    .stage-canvas-box {
+    /* Visual Stage Standby / Idle State */
+    .stage-placeholder {
       flex: 1;
-      border: 1px solid var(--border);
+      border: 1px dashed var(--border);
       border-radius: 14px;
-      background: #060911;
+      background: rgba(10, 15, 26, 0.6);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      gap: 0.85rem;
+    }
+
+    .stage-placeholder .icon {
+      font-size: 2.5rem;
+      opacity: 0.7;
+    }
+
+    .stage-placeholder .title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .stage-placeholder .desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      max-width: 300px;
+      line-height: 1.5;
+    }
+
+    /* Active Diagram Box (Only displayed when a visual is needed) */
+    .stage-active-box {
+      display: none;
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #060911;
+      flex-direction: column;
       position: relative;
       overflow: hidden;
       padding: 1rem;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .stage-header {
@@ -378,22 +377,41 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 0.75rem;
+      gap: 0.5rem;
     }
 
     .stage-title {
       font-size: 0.95rem;
       font-weight: 700;
       color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .stage-formula {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-family: "Courier New", monospace;
       color: #38bdf8;
       background: rgba(56, 189, 248, 0.1);
-      padding: 0.3rem 0.6rem;
+      padding: 0.25rem 0.55rem;
       border-radius: 6px;
       border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-close-stage {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    .btn-close-stage:hover {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.15);
     }
 
     .stage-svg-area {
@@ -402,6 +420,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage-svg-area svg {
+      width: 100%;
+      height: 100%;
+      max-height: 380px;
     }
 
     .stage-info {
@@ -416,30 +441,21 @@
       line-height: 1.45;
     }
 
-    /* Pulley animation styles */
-    @keyframes spin-cw {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    /* On-demand Diagram Generator Bar */
+    .diagram-request-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
     }
-    @keyframes spin-ccw {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(-360deg); }
+
+    .diagram-request-bar input {
+      font-size: 0.82rem;
+      padding: 0.5rem 0.75rem;
     }
-    .wheel-rotate {
-      transform-origin: center;
-      animation: spin-cw 4s linear infinite;
-    }
-    .wheel-rotate-rev {
-      transform-origin: center;
-      animation: spin-ccw 4s linear infinite;
-    }
-    .rope-dash {
-      stroke-dasharray: 6 4;
-      animation: rope-flow 1.5s linear infinite;
-    }
-    @keyframes rope-flow {
-      from { stroke-dashoffset: 0; }
-      to { stroke-dashoffset: 20; }
+
+    .diagram-request-bar button {
+      padding: 0.5rem 0.85rem;
+      font-size: 0.82rem;
     }
   </style>
 </head>
@@ -499,7 +515,7 @@
 
       <button class="btn btn-primary" id="connectBtn">Connect Session</button>
 
-      <hr style="border: 0; border-top: 1px solid var(--border); margin: 0.2rem 0;">
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 0.1rem 0;">
 
       <!-- Voice Mode Button with MIC Icon (Barge-In is 100% Automatic) -->
       <button class="btn-voice-mode" id="voiceModeBtn" disabled>
@@ -508,14 +524,14 @@
       </button>
 
       <div class="form-group">
-        <label>Microphone Voice Activity</label>
+        <label>Microphone Audio Level</label>
         <div class="visualizer-box">
           <canvas id="vuCanvas"></canvas>
         </div>
       </div>
 
-      <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; background: rgba(30, 41, 59, 0.4); padding: 0.6rem; border-radius: 8px;">
-        💡 <strong>Automatic Barge-In:</strong> Speak naturally into your mic at any time. When you speak, Teach-R stops immediately to answer your new question.
+      <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; background: rgba(30, 41, 59, 0.4); padding: 0.6rem; border-radius: 8px;">
+        💡 <strong>Automatic Barge-In:</strong> Speak into your mic at any time. When you speak, Teach-R stops immediately to answer your new question.
       </div>
     </div>
 
@@ -525,7 +541,7 @@
 
       <div class="feed" id="feed">
         <div class="message-bubble message-model">
-          <strong>Teach-R:</strong> Welcome! Connect to begin interactive tutoring. You can ask any question by voice or text. When Voice Mode is on, just speak to ask doubts or interrupt anytime!
+          <strong>Teach-R:</strong> Welcome! Connect to begin interactive tutoring. You can ask any question by voice or text. When Voice Mode is on, speak naturally to ask doubts or interrupt at any time.
         </div>
       </div>
 
@@ -535,32 +551,40 @@
       </div>
     </div>
 
-    <!-- Right Column: Interactive 3D Visual & Diagram Stage -->
+    <!-- Right Column: Dynamic Visual & Diagram Stage (Only shown when needed) -->
     <div class="card visual-stage-container">
-      <h3><span>🎨</span> 3D Visuals & Diagram Stage</h3>
+      <h3><span>🎨</span> Visual & Diagram Stage</h3>
 
-      <div class="diagram-tabs" id="diagramTabs">
-        <button class="tab-btn active" data-topic="pulley">Pulley System</button>
-        <button class="tab-btn" data-topic="photosynthesis">Photosynthesis</button>
-        <button class="tab-btn" data-topic="atom">Atom Orbitals</button>
-        <button class="tab-btn" data-topic="gravity">Gravity & Spacetime</button>
-        <button class="tab-btn" data-topic="dna">DNA Helix</button>
-        <button class="tab-btn" data-topic="lever">Levers</button>
+      <!-- 1. Standby / Idle State (Default on Start - NO auto-moving diagrams) -->
+      <div class="stage-placeholder" id="stagePlaceholder">
+        <div class="icon">🎨</div>
+        <div class="title">Visual Canvas Standby</div>
+        <div class="desc">Diagrams and 3D visual models will appear here automatically when a concept is explained or requested.</div>
       </div>
 
-      <div class="stage-canvas-box">
+      <!-- 2. Active Diagram Box (Appears only when a diagram is generated/needed) -->
+      <div class="stage-active-box" id="stageActiveBox">
         <div class="stage-header">
-          <span class="stage-title" id="stageTitle">Movable Pulley System</span>
-          <span class="stage-formula" id="stageFormula">Effort = Load / 2 (MA = 2)</span>
+          <div style="display: flex; align-items: center; gap: 0.5rem; overflow: hidden;">
+            <span class="stage-title" id="stageTitle">Diagram</span>
+            <span class="stage-formula" id="stageFormula"></span>
+          </div>
+          <button class="btn-close-stage" id="closeStageBtn" title="Close visual">✕</button>
         </div>
 
         <div class="stage-svg-area" id="stageSvgArea">
-          <!-- Rendered SVG Diagram -->
+          <!-- Dynamically generated SVG injected here -->
         </div>
 
         <div class="stage-info" id="stageInfo">
-          The movable pulley divides the load across two supporting rope segments. Each segment exerts upward tension equal to half the total weight, cutting the input effort required by 50%!
+          <!-- Concept description -->
         </div>
+      </div>
+
+      <!-- Quick On-Demand Diagram Generator for ANY topic -->
+      <div class="diagram-request-bar">
+        <input type="text" id="customDiagramInput" placeholder="Request diagram for any topic (e.g. 'nephron', 'hydraulic lift')">
+        <button class="btn btn-primary" id="customDiagramBtn">Generate</button>
       </div>
     </div>
   </main>
@@ -577,7 +601,6 @@
     let currentModelBubble = null;
     let scheduledAudioSources = [];
     let audioStartTime = 0;
-    let activeTopic = "pulley";
 
     // DOM Elements
     const connectBtn = document.getElementById('connectBtn');
@@ -593,13 +616,19 @@
     const feed = document.getElementById('feed');
     const vuCanvas = document.getElementById('vuCanvas');
     const vuCtx = vuCanvas.getContext('2d');
+
+    // Diagram Stage Elements
+    const stagePlaceholder = document.getElementById('stagePlaceholder');
+    const stageActiveBox = document.getElementById('stageActiveBox');
     const stageTitle = document.getElementById('stageTitle');
     const stageFormula = document.getElementById('stageFormula');
     const stageSvgArea = document.getElementById('stageSvgArea');
     const stageInfo = document.getElementById('stageInfo');
-    const diagramTabs = document.getElementById('diagramTabs');
+    const closeStageBtn = document.getElementById('closeStageBtn');
+    const customDiagramInput = document.getElementById('customDiagramInput');
+    const customDiagramBtn = document.getElementById('customDiagramBtn');
 
-    // Setup Canvas
+    // Canvas resize
     function resizeCanvas() {
       vuCanvas.width = vuCanvas.clientWidth * window.devicePixelRatio;
       vuCanvas.height = vuCanvas.clientHeight * window.devicePixelRatio;
@@ -746,7 +775,7 @@
 
     function handleServerMessage(msg) {
       if (msg.type === 'session_started') {
-        appendMessage('model', `Connected to Teach-R (${msg.model}). Voice: ${msg.voice}. How can I assist you with your learning today?`);
+        appendMessage('model', `Connected to Teach-R (${msg.model}). Voice: ${msg.voice}. What would you like to explore today?`);
       }
       else if (msg.type === 'audio') {
         playPcmChunk(msg.data);
@@ -764,7 +793,7 @@
         appendMessage('user', msg.text);
       }
       else if (msg.type === 'model_transcript') {
-        // Accumulated full text of teacher response
+        // Cumulative full text of teacher response
         const fullText = msg.text || msg.delta;
         if (!currentModelBubble || currentModelBubble.dataset.finished === 'true') {
           currentModelBubble = appendMessage('model', fullText);
@@ -776,9 +805,9 @@
           currentModelBubble = null;
         }
       }
-      else if (msg.type === 'visual_diagram' || msg.type === '3d_cue') {
-        const topic = msg.topic || (msg.description && msg.description.toLowerCase().includes('pulley') ? 'pulley' : 'pulley');
-        renderDiagram(topic, msg.title, msg.description, msg.formula);
+      else if (msg.type === 'render_diagram' || msg.type === 'visual_diagram') {
+        // DYNAMIC DIAGRAM RENDERED ONLY WHEN NEEDED
+        renderDynamicDiagram(msg);
       }
       else if (msg.type === 'turn_complete') {
         if (currentModelBubble) {
@@ -902,267 +931,71 @@
       vuCtx.fillRect(0, 0, vuCanvas.width * normalized, vuCanvas.height);
     }
 
-    // Interactive Diagrams Catalog & Generator
-    const DIAGRAMS = {
-      pulley: {
-        title: "Movable Pulley System: Mechanical Advantage",
-        formula: "Effort = Load / 2  (Mechanical Advantage = 2)",
-        info: "In this movable pulley system, the load weight is supported equally by two vertical rope strands. This divides the required pulling force in half, reducing the effort by 50%!",
-        render: () => `
-          <svg viewBox="0 0 400 340" width="100%" height="100%">
-            <!-- Ceiling Support -->
-            <rect x="50" y="20" width="300" height="12" fill="#334155" rx="3"/>
-            <line x1="60" y1="20" x2="70" y2="10" stroke="#64748b" stroke-width="2"/>
-            <line x1="120" y1="20" x2="130" y2="10" stroke="#64748b" stroke-width="2"/>
-            <line x1="180" y1="20" x2="190" y2="10" stroke="#64748b" stroke-width="2"/>
-            <line x1="240" y1="20" x2="250" y2="10" stroke="#64748b" stroke-width="2"/>
-            <line x1="300" y1="20" x2="310" y2="10" stroke="#64748b" stroke-width="2"/>
-
-            <!-- Fixed Pulley 1 (Top Left) -->
-            <g transform="translate(130, 65)">
-              <line x1="0" y1="-33" x2="0" y2="0" stroke="#94a3b8" stroke-width="4"/>
-              <circle cx="0" cy="0" r="28" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
-              <circle cx="0" cy="0" r="6" fill="#f8fafc"/>
-              <g class="wheel-rotate">
-                <line x1="-24" y1="0" x2="24" y2="0" stroke="#38bdf8" stroke-width="2"/>
-                <line x1="0" y1="-24" x2="0" y2="24" stroke="#38bdf8" stroke-width="2"/>
-              </g>
-            </g>
-
-            <!-- Movable Pulley 2 (Bottom Center, connected to load) -->
-            <g transform="translate(200, 180)">
-              <circle cx="0" cy="0" r="28" fill="#1e293b" stroke="#a855f7" stroke-width="4"/>
-              <circle cx="0" cy="0" r="6" fill="#f8fafc"/>
-              <g class="wheel-rotate-rev">
-                <line x1="-24" y1="0" x2="24" y2="0" stroke="#a855f7" stroke-width="2"/>
-                <line x1="0" y1="-24" x2="0" y2="24" stroke="#a855f7" stroke-width="2"/>
-              </g>
-              <!-- Hook & Load -->
-              <line x1="0" y1="28" x2="0" y2="50" stroke="#cbd5e1" stroke-width="4"/>
-              <rect x="-35" y="50" width="70" height="50" rx="8" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
-              <text x="0" y="80" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">LOAD 100 N</text>
-            </g>
-
-            <!-- Ceiling Anchor for Rope (Top Right) -->
-            <circle cx="228" cy="32" r="5" fill="#f8fafc"/>
-            <text x="238" y="36" fill="#94a3b8" font-size="11">Anchor</text>
-
-            <!-- Rope Path (Animated Flow) -->
-            <path class="rope-dash" d="M 102 65 L 102 240 M 102 65 A 28 28 0 0 1 158 65 L 172 180 A 28 28 0 0 0 228 180 L 228 32" fill="none" stroke="#fbbf24" stroke-width="3"/>
-
-            <!-- Effort Arrow on Pulling Side -->
-            <defs>
-              <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
-              </marker>
-              <marker id="arrow-tension" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
-              </marker>
-            </defs>
-
-            <line x1="102" y1="220" x2="102" y2="280" stroke="#10b981" stroke-width="3" marker-end="url(#arrow)"/>
-            <text x="35" y="260" fill="#10b981" font-weight="700" font-size="13">EFFORT: 50 N</text>
-
-            <!-- Tension Vector Arrows on Supporting Strands -->
-            <line x1="162" y1="140" x2="162" y2="105" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-tension)"/>
-            <text x="170" y="125" fill="#38bdf8" font-size="11" font-weight="600">T₁ = 50N</text>
-
-            <line x1="238" y1="140" x2="238" y2="105" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-tension)"/>
-            <text x="246" y="125" fill="#38bdf8" font-size="11" font-weight="600">T₂ = 50N</text>
-
-            <!-- Mechanical Advantage Badge -->
-            <rect x="250" y="270" width="135" height="42" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="317" y="288" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600">Mechanical Adv.</text>
-            <text x="317" y="304" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">MA = 2 (50% Effort)</text>
-          </svg>
-        `
-      },
-      photosynthesis: {
-        title: "Photosynthesis: Solar Energy & Glucose Synthesis",
-        formula: "6CO₂ + 6H₂O + Sunlight ➔ C₆H₁₂O₆ + 6O₂",
-        info: "Chloroplasts inside plant cells capture photons to split water molecules (light reaction) and fix carbon dioxide into glucose molecules (Calvin cycle).",
-        render: () => `
-          <svg viewBox="0 0 400 320" width="100%" height="100%">
-            <!-- Sun & Rays -->
-            <g transform="translate(60, 60)">
-              <circle cx="0" cy="0" r="28" fill="#fbbf24" stroke="#f59e0b" stroke-width="4"/>
-              <text x="0" y="5" text-anchor="middle" fill="#090d16" font-weight="800" font-size="10">SUN</text>
-              <line x1="32" y1="20" x2="80" y2="60" stroke="#fef08a" stroke-width="3" stroke-dasharray="4 3"/>
-              <line x1="20" y1="32" x2="60" y2="85" stroke="#fef08a" stroke-width="3" stroke-dasharray="4 3"/>
-            </g>
-
-            <!-- Large Chloroplast Organelle -->
-            <ellipse cx="230" cy="160" rx="135" ry="90" fill="#064e3b" stroke="#10b981" stroke-width="4"/>
-            <text x="230" y="105" text-anchor="middle" fill="#a7f3d0" font-weight="700" font-size="12">CHLOROPLAST</text>
-
-            <!-- Thylakoid Stacks (Grana) -->
-            <g transform="translate(170, 150)">
-              <rect x="0" y="0" width="40" height="8" rx="3" fill="#10b981"/>
-              <rect x="0" y="12" width="40" height="8" rx="3" fill="#10b981"/>
-              <rect x="0" y="24" width="40" height="8" rx="3" fill="#10b981"/>
-              <text x="20" y="44" text-anchor="middle" fill="#6ee7b7" font-size="9">Thylakoids</text>
-            </g>
-
-            <!-- Calvin Cycle Loop -->
-            <g transform="translate(280, 160)">
-              <circle cx="0" cy="0" r="24" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5 3"/>
-              <text x="0" y="4" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">Calvin</text>
-              <text x="0" y="16" text-anchor="middle" fill="#38bdf8" font-size="9">Cycle</text>
-            </g>
-
-            <!-- Inputs / Outputs -->
-            <text x="70" y="200" fill="#38bdf8" font-weight="700" font-size="12">➔ H₂O (Water)</text>
-            <text x="70" y="225" fill="#cbd5e1" font-weight="700" font-size="12">➔ CO₂ (Carbon)</text>
-            <text x="250" y="280" fill="#10b981" font-weight="700" font-size="13">➔ C₆H₁₂O₆ (Glucose)</text>
-            <text x="280" y="55" fill="#f87171" font-weight="700" font-size="13">➔ O₂ (Oxygen)</text>
-          </svg>
-        `
-      },
-      atom: {
-        title: "Atomic Structure: Quantized Orbitals",
-        formula: "E_n = -13.6 eV / n²  (Bohr Shells)",
-        info: "The central nucleus holds protons and neutrons, while electrons orbit in quantized, discrete energy levels (K, L, M shells).",
-        render: () => `
-          <svg viewBox="0 0 400 320" width="100%" height="100%">
-            <!-- Orbit 1 -->
-            <ellipse cx="200" cy="160" rx="140" ry="45" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4" transform="rotate(25 200 160)"/>
-            <!-- Orbit 2 -->
-            <ellipse cx="200" cy="160" rx="140" ry="45" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4 4" transform="rotate(-35 200 160)"/>
-            <!-- Orbit 3 -->
-            <ellipse cx="200" cy="160" rx="140" ry="45" fill="none" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 4" transform="rotate(85 200 160)"/>
-
-            <!-- Orbiting Electron Particles -->
-            <circle cx="80" cy="120" r="6" fill="#38bdf8" filter="drop-shadow(0 0 6px #38bdf8)"/>
-            <text x="75" y="110" fill="#38bdf8" font-size="10" font-weight="700">e⁻</text>
-
-            <circle cx="310" cy="115" r="6" fill="#a855f7" filter="drop-shadow(0 0 6px #a855f7)"/>
-            <text x="320" y="115" fill="#a855f7" font-size="10" font-weight="700">e⁻</text>
-
-            <circle cx="210" cy="30" r="6" fill="#10b981" filter="drop-shadow(0 0 6px #10b981)"/>
-            <text x="220" y="32" fill="#10b981" font-size="10" font-weight="700">e⁻</text>
-
-            <!-- Dense Nucleus -->
-            <circle cx="200" cy="160" r="28" fill="#e11d48" stroke="#f43f5e" stroke-width="3"/>
-            <circle cx="193" cy="155" r="10" fill="#fbbf24"/>
-            <circle cx="207" cy="157" r="10" fill="#3b82f6"/>
-            <circle cx="200" cy="168" r="10" fill="#fbbf24"/>
-            <text x="200" y="210" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Nucleus (p⁺ + n⁰)</text>
-          </svg>
-        `
-      },
-      gravity: {
-        title: "Gravity: General Relativity Spacetime Curvature",
-        formula: "G_μν = (8πG / c⁴) · T_μν",
-        info: "Mass tells spacetime how to curve, and curved spacetime tells mass how to move. Planets follow geodesic orbits along this fabric.",
-        render: () => `
-          <svg viewBox="0 0 400 320" width="100%" height="100%">
-            <!-- Warped Mesh Grid -->
-            <g stroke="#1e293b" stroke-width="1.5" fill="none">
-              <path d="M 30 100 Q 200 240 370 100"/>
-              <path d="M 30 140 Q 200 260 370 140"/>
-              <path d="M 30 180 Q 200 275 370 180"/>
-              <path d="M 80 40 Q 150 200 120 280"/>
-              <path d="M 160 40 Q 190 230 180 290"/>
-              <path d="M 240 40 Q 210 230 220 290"/>
-              <path d="M 320 40 Q 250 200 280 280"/>
-            </g>
-
-            <!-- Central Massive Sun -->
-            <circle cx="200" cy="190" r="32" fill="#f59e0b" stroke="#fbbf24" stroke-width="4"/>
-            <text x="200" y="195" text-anchor="middle" fill="#090d16" font-weight="800" font-size="11">MASS (M)</text>
-
-            <!-- Orbit Ellipse -->
-            <ellipse cx="200" cy="180" rx="140" ry="50" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
-
-            <!-- Planet -->
-            <circle cx="320" cy="165" r="10" fill="#0ea5e9" stroke="#38bdf8" stroke-width="2"/>
-            <text x="320" y="150" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">Orbiting Body</text>
-          </svg>
-        `
-      },
-      dna: {
-        title: "DNA Double Helix: Molecular Base Pairs",
-        formula: "Adenine = Thymine | Guanine ≡ Cytosine",
-        info: "Two antiparallel helical strands linked together by complementary hydrogen bonds between nucleotide bases.",
-        render: () => `
-          <svg viewBox="0 0 400 320" width="100%" height="100%">
-            <g transform="translate(100, 30)">
-              <!-- Base Rungs -->
-              ${Array.from({ length: 9 }).map((_, i) => {
-                const y = i * 28 + 15;
-                const width = Math.sin(i * 0.75) * 60;
-                const x1 = 100 - width;
-                const x2 = 100 + width;
-                const colors = ['#38bdf8', '#a855f7', '#10b981', '#f43f5e'];
-                const c = colors[i % colors.length];
-                return `
-                  <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>
-                  <circle cx="${x1}" cy="${y}" r="6" fill="#0284c7"/>
-                  <circle cx="${x2}" cy="${y}" r="6" fill="#9333ea"/>
-                `;
-              }).join('')}
-            </g>
-            <text x="280" y="110" fill="#38bdf8" font-weight="700" font-size="12">● Adenine (A)</text>
-            <text x="280" y="135" fill="#f43f5e" font-weight="700" font-size="12">● Thymine (T)</text>
-            <text x="280" y="160" fill="#10b981" font-weight="700" font-size="12">● Guanine (G)</text>
-            <text x="280" y="185" fill="#a855f7" font-weight="700" font-size="12">● Cytosine (C)</text>
-          </svg>
-        `
-      },
-      lever: {
-        title: "Mechanical Lever & Torque Equilibrium",
-        formula: "Effort × Effort Arm = Load × Load Arm",
-        info: "Levers multiply force through a fulcrum pivot, allowing a smaller effort applied across a longer distance to lift a heavy load.",
-        render: () => `
-          <svg viewBox="0 0 400 320" width="100%" height="100%">
-            <!-- Ground Line -->
-            <line x1="40" y1="240" x2="360" y2="240" stroke="#334155" stroke-width="4"/>
-
-            <!-- Fulcrum Pivot Triangle -->
-            <polygon points="170,240 190,190 210,240" fill="#f59e0b" stroke="#fbbf24" stroke-width="2"/>
-            <text x="190" y="260" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">Fulcrum</text>
-
-            <!-- Lever Beam -->
-            <rect x="50" y="180" width="300" height="12" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
-
-            <!-- Heavy Load on Left -->
-            <rect x="65" y="125" width="55" height="55" rx="6" fill="#e11d48" stroke="#f43f5e" stroke-width="2"/>
-            <text x="92" y="157" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">LOAD</text>
-
-            <!-- Downward Effort on Right -->
-            <line x1="330" y1="120" x2="330" y2="175" stroke="#10b981" stroke-width="4" marker-end="url(#arrow)"/>
-            <text x="330" y="110" text-anchor="middle" fill="#10b981" font-weight="700" font-size="12">EFFORT</text>
-          </svg>
-        `
+    // Dynamic Diagram Rendering (Shows ONLY when needed)
+    async function renderDynamicDiagram(data) {
+      // If SVG not provided directly in message, fetch dynamically from REST API
+      let svgContent = data.svg;
+      if (!svgContent && data.topic) {
+        try {
+          const res = await fetch(`/api/diagram?topic=${encodeURIComponent(data.topic)}`);
+          if (res.ok) {
+            const fetched = await res.json();
+            svgContent = fetched.svg;
+            data.title = fetched.title || data.title;
+            data.formula = fetched.formula || data.formula;
+            data.description = fetched.description || data.description;
+          }
+        } catch (e) {
+          console.warn('Failed to fetch diagram via API:', e);
+        }
       }
-    };
 
-    function renderDiagram(topic, titleOverride, infoOverride, formulaOverride) {
-      activeTopic = topic.toLowerCase();
-      const diagram = DIAGRAMS[activeTopic] || DIAGRAMS['pulley'];
+      if (!svgContent) return;
 
-      stageTitle.textContent = titleOverride || diagram.title;
-      stageFormula.textContent = formulaOverride || diagram.formula;
-      stageInfo.textContent = infoOverride || diagram.info;
-      stageSvgArea.innerHTML = diagram.render();
+      // Hide standby placeholder and show active diagram box
+      stagePlaceholder.style.display = 'none';
+      stageActiveBox.style.display = 'flex';
 
-      // Highlight corresponding tab
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.topic === activeTopic);
-      });
+      stageTitle.textContent = data.title || `Diagram: ${data.topic}`;
+      stageFormula.textContent = data.formula || '';
+      stageInfo.textContent = data.description || `Educational diagram for ${data.topic}.`;
+      stageSvgArea.innerHTML = svgContent;
     }
 
-    // Tab switcher events
-    diagramTabs.addEventListener('click', (e) => {
-      if (e.target.classList.contains('tab-btn')) {
-        renderDiagram(e.target.dataset.topic);
+    function dismissDiagram() {
+      // Revert back to clean standby state
+      stageActiveBox.style.display = 'none';
+      stagePlaceholder.style.display = 'flex';
+      stageSvgArea.innerHTML = '';
+    }
+
+    // Event Listeners
+    closeStageBtn.addEventListener('click', dismissDiagram);
+
+    customDiagramBtn.addEventListener('click', async () => {
+      const topic = customDiagramInput.value.trim();
+      if (!topic) return;
+      customDiagramBtn.disabled = true;
+      customDiagramBtn.textContent = 'Generating...';
+      try {
+        const res = await fetch(`/api/diagram?topic=${encodeURIComponent(topic)}`);
+        if (res.ok) {
+          const data = await res.json();
+          renderDynamicDiagram(data);
+        }
+      } catch (e) {
+        alert('Failed to generate diagram: ' + e.message);
+      } finally {
+        customDiagramBtn.disabled = false;
+        customDiagramBtn.textContent = 'Generate';
+        customDiagramInput.value = '';
       }
     });
 
-    // Initial render
-    renderDiagram('pulley');
+    customDiagramInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') customDiagramBtn.click();
+    });
 
-    // Event Listeners
     connectBtn.addEventListener('click', () => {
       if (isConnected) {
         if (ws) ws.close();

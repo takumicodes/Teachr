@@ -182,14 +182,8 @@ class GeminiLiveSession:
                     "text": text,
                     "finished": finished,
                 })
-                # Check if student's voice input mentions a diagram or concept
-                diagram_info = extract_diagram_cue(text)
-                if diagram_info and diagram_info.get("topic") != self._active_diagram_topic:
-                    self._active_diagram_topic = diagram_info.get("topic")
-                    await self.on_message({
-                        "type": "visual_diagram",
-                        **diagram_info,
-                    })
+                # Check if student's voice input asks for a diagram
+                await self._emit_diagram_if_needed(text)
 
         # 3. INTERIM USER TRANSCRIPTION (Real-time interim recognition)
         if hasattr(server_content, "interim_input_transcription") and server_content.interim_input_transcription:
@@ -221,13 +215,7 @@ class GeminiLiveSession:
                         "type": "model_text_chunk",
                         "text": part.text,
                     })
-                    diagram_info = extract_diagram_cue(part.text)
-                    if diagram_info and diagram_info.get("topic") != self._active_diagram_topic:
-                        self._active_diagram_topic = diagram_info.get("topic")
-                        await self.on_message({
-                            "type": "visual_diagram",
-                            **diagram_info,
-                        })
+                    await self._emit_diagram_if_needed(part.text)
 
         # 5. MODEL SPEECH RECOGNITION (Output Audio Transcription)
         if server_content.output_transcription:
@@ -239,13 +227,7 @@ class GeminiLiveSession:
                 full_text = self._accumulated_model_transcript
 
                 # Check for visual diagram cues in the accumulated or delta text
-                diagram_info = extract_diagram_cue(full_text)
-                if diagram_info and diagram_info.get("topic") != self._active_diagram_topic:
-                    self._active_diagram_topic = diagram_info.get("topic")
-                    await self.on_message({
-                        "type": "visual_diagram",
-                        **diagram_info,
-                    })
+                await self._emit_diagram_if_needed(full_text)
 
                 await self.on_message({
                     "type": "model_transcript",
@@ -253,6 +235,7 @@ class GeminiLiveSession:
                     "text": full_text,
                     "finished": finished,
                 })
+
 
         # 6. TURN COMPLETE
         if server_content.turn_complete:
@@ -294,17 +277,37 @@ class GeminiLiveSession:
         try:
             logger.info(f"Sending text prompt to Gemini Live: {text}")
             # Check if student question mentions a concept or asks for diagram
-            diagram_info = extract_diagram_cue(text)
-            if diagram_info and self.on_message and diagram_info.get("topic") != self._active_diagram_topic:
-                self._active_diagram_topic = diagram_info.get("topic")
-                await self.on_message({
-                    "type": "visual_diagram",
-                    **diagram_info,
-                })
-
+            await self._emit_diagram_if_needed(text)
             await self.session.send(input=text, end_of_turn=True)
         except Exception as e:
             logger.error(f"Error sending text prompt to Gemini Live: {e}")
+
+    async def _emit_diagram_if_needed(self, text: str):
+        """Checks text for diagram requests and generates SVG dynamically for ANY topic."""
+        diagram_info = extract_diagram_cue(text)
+        if diagram_info and self.on_message and diagram_info.get("topic") != self._active_diagram_topic:
+            topic = diagram_info.get("topic")
+            self._active_diagram_topic = topic
+            logger.info(f"Generating dynamic diagram for topic: '{topic}'")
+
+            from app.core.diagram_generator import generate_educational_diagram
+
+            # Generate dynamic SVG diagram for this topic
+            diagram_data = await generate_educational_diagram(
+                topic=topic,
+                query=text,
+                api_key=self.api_key,
+            )
+
+            await self.on_message({
+                "type": "render_diagram",
+                "topic": topic,
+                "title": diagram_data.get("title", diagram_info.get("title")),
+                "formula": diagram_data.get("formula", diagram_info.get("formula")),
+                "description": diagram_data.get("description", diagram_info.get("description")),
+                "svg": diagram_data.get("svg"),
+            })
+
 
 
     async def interrupt(self, reason: str = "client_interrupted"):
