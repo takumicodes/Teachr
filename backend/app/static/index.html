@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teach-R | Advanced AI Interactive Tutor with 3D Visuals & Live Voice</title>
+  
+  <!-- Three.js & OrbitControls for Real Interactive 3D Models -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(18, 24, 38, 0.88);
+      --border: #1e293b;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --accent: #a855f7;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 45%),
+        radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.12) 0px, transparent 45%);
+    }
+
+    header {
+      padding: 1rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: #fff;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .status-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: all 0.3s ease;
+    }
+    .status-dot.connected { background: var(--success); box-shadow: 0 0 10px var(--success); }
+    .status-dot.listening { background: var(--primary); box-shadow: 0 0 12px var(--primary); animation: pulse-glow 1.2s infinite; }
+    .status-dot.speaking { background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: pulse-glow 0.9s infinite; }
+
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.3); }
+    }
+
+    main {
+      flex: 1;
+      padding: 1.25rem 1.75rem;
+      display: grid;
+      grid-template-columns: 280px 1.25fr 1.2fr;
+      gap: 1.25rem;
+      max-width: 1750px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    @media (max-width: 1250px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 0.75rem 1.2rem;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #090d16;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.1);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f87171, var(--danger));
+      color: #fff;
+    }
+
+    /* Voice Mode Button with MIC Icon (100% Automatic Barge-In) */
+    .btn-voice-mode {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 1.1rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .btn-voice-mode.active {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #090d16;
+      border-color: #38bdf8;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.5);
+      animation: pulse-border 1.5s infinite;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+      50% { box-shadow: 0 0 30px rgba(56, 189, 248, 0.8); }
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Waveform visualizer */
+    .visualizer-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #060911;
+      height: 50px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas.vu {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Conversation feed */
+    .conversation-container {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      height: calc(100vh - 120px);
+      min-height: 580px;
+    }
+
+    .feed {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding-right: 0.5rem;
+    }
+
+    .message-bubble {
+      padding: 0.95rem 1.2rem;
+      border-radius: 14px;
+      max-width: 90%;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      position: relative;
+      word-break: break-word;
+    }
+
+    .message-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border-bottom-right-radius: 2px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+    }
+
+    .message-model {
+      align-self: flex-start;
+      background: rgba(26, 35, 52, 0.95);
+      border: 1px solid var(--border);
+      color: #f1f5f9;
+      border-bottom-left-radius: 2px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .chat-bar {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.8rem;
+    }
+
+    /* Visual Stage */
+    .visual-stage-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 120px);
+      min-height: 580px;
+    }
+
+    /* Standby / Idle State (Default on start - NO auto-moving diagrams) */
+    .stage-placeholder {
+      flex: 1;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      background: rgba(10, 15, 26, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      gap: 0.85rem;
+    }
+
+    .stage-placeholder .icon {
+      font-size: 2.8rem;
+      opacity: 0.8;
+    }
+
+    .stage-placeholder .title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .stage-placeholder .desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      max-width: 320px;
+      line-height: 1.5;
+    }
+
+    /* Active Stage Box */
+    .stage-active-box {
+      display: none;
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #060911;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      padding: 0.85rem;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      gap: 0.5rem;
+    }
+
+    .view-modes-tabs {
+      display: flex;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .view-tab-btn {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .view-tab-btn.active {
+      background: var(--primary);
+      color: #090d16;
+    }
+
+    .btn-close-stage {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    .btn-close-stage:hover {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .stage-viewport {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 340px;
+      position: relative;
+      background: #04060a;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 3D WebGL Canvas Container */
+    #threeJsContainer {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #threeJsContainer:active {
+      cursor: grabbing;
+    }
+
+    /* 2D SVG Diagram Area */
+    #svgDiagramArea {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem;
+    }
+    #svgDiagramArea svg {
+      width: 100%;
+      height: 100%;
+      max-height: 380px;
+    }
+
+    /* Web Internet Reference Frame */
+    #webRefArea {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem;
+      overflow-y: auto;
+    }
+
+    #webRefArea img {
+      max-width: 100%;
+      max-height: 310px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      background: #000;
+    }
+
+    #webRefArea iframe {
+      width: 100%;
+      height: 330px;
+      border: none;
+      border-radius: 8px;
+    }
+
+    .stage-info {
+      margin-top: 0.65rem;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.6);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      line-height: 1.45;
+    }
+
+    .diagram-request-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+    }
+
+    .diagram-request-bar input {
+      font-size: 0.82rem;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .diagram-request-bar button {
+      padding: 0.5rem 0.85rem;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-badge">T</div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="brand-title">Teach-R</span>
+          <span class="brand-tag">Gemini Live 3.8</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-container">
+      <div class="status-pill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Disconnected</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Controls & Microphone Mode -->
+    <div class="card">
+      <h3><span>⚙️</span> Voice & Model</h3>
+
+      <div class="form-group">
+        <label for="voiceSelect">Voice Persona</label>
+        <select id="voiceSelect">
+          <option value="Puck" selected>Puck (Upbeat, Energetic)</option>
+          <option value="Charon">Charon (Informative, Steady)</option>
+          <option value="Aoede">Aoede (Breezy, Clear)</option>
+          <option value="Fenrir">Fenrir (Excitable, Vivid)</option>
+          <option value="Kore">Kore (Firm, Confident)</option>
+          <option value="Zephyr">Zephyr (Reassuring)</option>
+          <option value="Orus">Orus (Articulate)</option>
+          <option value="Leda">Leda (Crisp)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="modelSelect">Gemini Live Model</label>
+        <select id="modelSelect">
+          <option value="gemini-3.8-live" selected>gemini-3.8-live</option>
+          <option value="gemini-2.5-flash-native-audio-preview-12-2025">gemini-2.5-flash-native-audio</option>
+          <option value="gemini-2.0-flash-exp">gemini-2.0-flash-exp</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="flex-direction: row; align-items: center; justify-content: space-between;">
+        <label for="mockMode" style="cursor: pointer;">Force Mock Mode</label>
+        <input type="checkbox" id="mockMode" style="width: 18px; height: 18px; cursor: pointer;">
+      </div>
+
+      <button class="btn btn-primary" id="connectBtn">Connect Session</button>
+
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 0.1rem 0;">
+
+      <!-- Voice Mode Button with MIC Icon (Barge-In is 100% Automatic) -->
+      <button class="btn-voice-mode" id="voiceModeBtn" disabled>
+        <span style="font-size: 1.4rem;">🎙️</span>
+        <span id="voiceModeLabel">Voice Mode (Off)</span>
+      </button>
+
+      <div class="form-group">
+        <label>Microphone Audio Level</label>
+        <div class="visualizer-box">
+          <canvas class="vu" id="vuCanvas"></canvas>
+        </div>
+      </div>
+
+      <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; background: rgba(30, 41, 59, 0.4); padding: 0.6rem; border-radius: 8px;">
+        💡 <strong>Automatic Barge-In:</strong> Speak into your mic at any time. Teach-R stops speaking immediately and answers your new question.
+      </div>
+    </div>
+
+    <!-- Center Column: Conversation Feed & Text Input -->
+    <div class="card conversation-container">
+      <h3><span>💬</span> Live Tutoring Stream & Recognition</h3>
+
+      <div class="feed" id="feed">
+        <div class="message-bubble message-model">
+          <strong>Teach-R:</strong> Welcome! Connect to begin interactive tutoring. You can ask any question by voice or text. When Voice Mode is on, speak naturally to ask doubts or interrupt at any time.
+        </div>
+      </div>
+
+      <div class="chat-bar">
+        <input type="text" id="textPrompt" placeholder="Ask any question (e.g. 'How does a pulley work? Make diagram and explain')" disabled>
+        <button class="btn btn-primary" id="sendBtn" disabled>Ask</button>
+      </div>
+    </div>
+
+    <!-- Right Column: Multi-Mode Visual Stage (Shows ONLY when needed) -->
+    <div class="card visual-stage-container">
+      <h3><span>🎨</span> Interactive 3D & Diagram Stage</h3>
+
+      <!-- 1. Standby / Idle State (Default on start - NO auto-moving diagrams) -->
+      <div class="stage-placeholder" id="stagePlaceholder">
+        <div class="icon">🎨</div>
+        <div class="title">Visual Canvas Standby</div>
+        <div class="desc">Interactive 3D models and verified educational diagrams will appear here automatically when a concept is explored.</div>
+      </div>
+
+      <!-- 2. Active Visual Box (3D WebGL / SVG / Internet Visuals) -->
+      <div class="stage-active-box" id="stageActiveBox">
+        <div class="stage-top-bar">
+          <div class="view-modes-tabs">
+            <button class="view-tab-btn active" id="tab3D" title="3D WebGL Model">🎲 3D Interactive</button>
+            <button class="view-tab-btn" id="tabSvg" title="Vector Schematic">📐 Schematic</button>
+            <button class="view-tab-btn" id="tabWeb" title="Internet Reference / Simulation">🌐 Web Visual</button>
+          </div>
+          <button class="btn-close-stage" id="closeStageBtn" title="Dismiss visual">✕</button>
+        </div>
+
+        <div class="stage-viewport">
+          <!-- 3D Three.js WebGL Container -->
+          <div id="threeJsContainer"></div>
+
+          <!-- 2D SVG Diagram View -->
+          <div id="svgDiagramArea"></div>
+
+          <!-- Web Reference & Online Simulation View -->
+          <div id="webRefArea"></div>
+        </div>
+
+        <div class="stage-info" id="stageInfo">
+          <!-- Concept description & formula -->
+        </div>
+      </div>
+
+      <!-- Quick On-Demand Topic Visualizer -->
+      <div class="diagram-request-bar">
+        <input type="text" id="customDiagramInput" placeholder="Visualize any topic (e.g. 'pulley', 'heart', 'hydraulic lift')">
+        <button class="btn btn-primary" id="customDiagramBtn">Visualize</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // State
+    let ws = null;
+    let audioContext = null;
+    let micStream = null;
+    let micProcessor = null;
+    let isConnected = false;
+    let isVoiceModeActive = false;
+    let isModelSpeaking = false;
+    let currentModelBubble = null;
+    let scheduledAudioSources = [];
+    let audioStartTime = 0;
+
+    // Three.js 3D State
+    let threeScene, threeCamera, threeRenderer, threeControls, threeAnimId;
+    let current3DGroup = null;
+    let currentVisualData = null;
+    let activeViewMode = '3d'; // '3d', 'svg', 'web'
+
+    // DOM Elements
+    const connectBtn = document.getElementById('connectBtn');
+    const voiceModeBtn = document.getElementById('voiceModeBtn');
+    const voiceModeLabel = document.getElementById('voiceModeLabel');
+    const sendBtn = document.getElementById('sendBtn');
+    const textPrompt = document.getElementById('textPrompt');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const modelSelect = document.getElementById('modelSelect');
+    const mockMode = document.getElementById('mockMode');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const feed = document.getElementById('feed');
+    const vuCanvas = document.getElementById('vuCanvas');
+    const vuCtx = vuCanvas.getContext('2d');
+
+    // Visual Stage Elements
+    const stagePlaceholder = document.getElementById('stagePlaceholder');
+    const stageActiveBox = document.getElementById('stageActiveBox');
+    const threeJsContainer = document.getElementById('threeJsContainer');
+    const svgDiagramArea = document.getElementById('svgDiagramArea');
+    const webRefArea = document.getElementById('webRefArea');
+    const stageInfo = document.getElementById('stageInfo');
+    const closeStageBtn = document.getElementById('closeStageBtn');
+    const tab3D = document.getElementById('tab3D');
+    const tabSvg = document.getElementById('tabSvg');
+    const tabWeb = document.getElementById('tabWeb');
+    const customDiagramInput = document.getElementById('customDiagramInput');
+    const customDiagramBtn = document.getElementById('customDiagramBtn');
+
+    function resizeCanvas() {
+      vuCanvas.width = vuCanvas.clientWidth * window.devicePixelRatio;
+      vuCanvas.height = vuCanvas.clientHeight * window.devicePixelRatio;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function setStatus(state, text) {
+      statusDot.className = 'status-dot ' + state;
+      statusText.textContent = text;
+    }
+
+    function appendMessage(sender, text) {
+      const bubble = document.createElement('div');
+      bubble.className = `message-bubble ${sender === 'user' ? 'message-user' : 'message-model'}`;
+      bubble.innerHTML = `<strong>${sender === 'user' ? 'Student' : 'Teach-R'}:</strong> <span class="content">${escapeHtml(text)}</span>`;
+      feed.appendChild(bubble);
+      feed.scrollTop = feed.scrollHeight;
+      return bubble;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Audio Context
+    function initAudio() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+      }
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+    }
+
+    function flushAudioBuffer() {
+      for (const source of scheduledAudioSources) {
+        try { source.stop(); } catch (e) {}
+      }
+      scheduledAudioSources = [];
+      audioStartTime = 0;
+      isModelSpeaking = false;
+      if (isVoiceModeActive) {
+        setStatus('listening', 'Listening...');
+      } else if (isConnected) {
+        setStatus('connected', 'Connected');
+      }
+    }
+
+    function playPcmChunk(base64Data) {
+      if (!audioContext) initAudio();
+
+      const binaryStr = atob(base64Data);
+      const len = binaryStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      const int16Array = new Int16Array(bytes.buffer);
+      const float32Array = new Float32Array(int16Array.length);
+      for (let i = 0; i < int16Array.length; i++) {
+        float32Array[i] = int16Array[i] / 32768.0;
+      }
+
+      const audioBuffer = audioContext.createBuffer(1, float32Array.length, 24000);
+      audioBuffer.copyToChannel(float32Array, 0);
+
+      const source = audioContext.createBufferSource();
+      source.buffer = audioBuffer;
+      source.connect(audioContext.destination);
+
+      const now = audioContext.currentTime;
+      if (audioStartTime < now) {
+        audioStartTime = now;
+      }
+
+      source.start(audioStartTime);
+      scheduledAudioSources.push(source);
+      audioStartTime += audioBuffer.duration;
+
+      source.onended = () => {
+        const index = scheduledAudioSources.indexOf(source);
+        if (index > -1) scheduledAudioSources.splice(index, 1);
+        if (scheduledAudioSources.length === 0) {
+          isModelSpeaking = false;
+          if (isVoiceModeActive) {
+            setStatus('listening', 'Listening...');
+          } else {
+            setStatus('connected', 'Connected');
+          }
+        }
+      };
+
+      isModelSpeaking = true;
+      setStatus('speaking', 'Teach-R Speaking...');
+    }
+
+    // Connect WebSocket
+    function connectWebSocket() {
+      initAudio();
+
+      const voice = voiceSelect.value;
+      const model = modelSelect.value;
+      const isMock = mockMode.checked;
+
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${protocol}//${window.location.host}/ws/live?voice=${voice}&model=${model}&mock=${isMock}`;
+
+      setStatus('connected', 'Connecting...');
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        isConnected = true;
+        setStatus('connected', 'Connected');
+        connectBtn.textContent = 'Disconnect';
+        connectBtn.className = 'btn btn-danger';
+        voiceModeBtn.disabled = false;
+        sendBtn.disabled = false;
+        textPrompt.disabled = false;
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          handleServerMessage(msg);
+        } catch (e) {
+          console.error('Failed to parse WebSocket message:', e);
+        }
+      };
+
+      ws.onclose = () => handleDisconnect();
+      ws.onerror = (err) => {
+        console.error('WebSocket error:', err);
+        handleDisconnect();
+      };
+    }
+
+    function handleServerMessage(msg) {
+      if (msg.type === 'session_started') {
+        appendMessage('model', `Connected to Teach-R (${msg.model}). Voice: ${msg.voice}. What would you like to explore today?`);
+      }
+      else if (msg.type === 'audio') {
+        playPcmChunk(msg.data);
+      }
+      else if (msg.type === 'interrupted') {
+        flushAudioBuffer();
+        if (currentModelBubble) {
+          currentModelBubble.dataset.finished = 'true';
+          currentModelBubble = null;
+        }
+      }
+      else if (msg.type === 'user_transcript') {
+        appendMessage('user', msg.text);
+      }
+      else if (msg.type === 'model_transcript') {
+        const fullText = msg.text || msg.delta;
+        if (!currentModelBubble || currentModelBubble.dataset.finished === 'true') {
+          currentModelBubble = appendMessage('model', fullText);
+        } else {
+          currentModelBubble.querySelector('.content').textContent = fullText;
+        }
+        if (msg.finished) {
+          if (currentModelBubble) currentModelBubble.dataset.finished = 'true';
+          currentModelBubble = null;
+        }
+      }
+      else if (msg.type === 'render_diagram' || msg.type === 'visual_diagram') {
+        // Show visual stage ONLY when needed/received
+        renderVisualPackage(msg);
+      }
+      else if (msg.type === 'turn_complete') {
+        if (currentModelBubble) {
+          currentModelBubble.dataset.finished = 'true';
+          currentModelBubble = null;
+        }
+      }
+      else if (msg.type === 'error') {
+        appendMessage('model', `[Error]: ${msg.message}`);
+      }
+    }
+
+    function handleDisconnect() {
+      isConnected = false;
+      stopVoiceMode();
+      flushAudioBuffer();
+      setStatus('', 'Disconnected');
+      connectBtn.textContent = 'Connect Session';
+      connectBtn.className = 'btn btn-primary';
+      voiceModeBtn.disabled = true;
+      sendBtn.disabled = true;
+      textPrompt.disabled = true;
+      ws = null;
+    }
+
+    // Toggle Voice Mode
+    async function toggleVoiceMode() {
+      if (isVoiceModeActive) {
+        stopVoiceMode();
+      } else {
+        await startVoiceMode();
+      }
+    }
+
+    async function startVoiceMode() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        micStream = stream;
+
+        const micAudioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        const source = micAudioContext.createMediaStreamSource(stream);
+
+        const processor = micAudioContext.createScriptProcessor(2048, 1, 1);
+        processor.onaudioprocess = (e) => {
+          if (!isConnected || !ws || ws.readyState !== WebSocket.OPEN) return;
+
+          const inputData = e.inputBuffer.getChannelData(0);
+          let sum = 0;
+          for (let i = 0; i < inputData.length; i++) sum += inputData[i] * inputData[i];
+          const rms = Math.sqrt(sum / inputData.length);
+          drawVu(rms);
+
+          // AUTOMATIC BARGE-IN: If model is currently speaking and user speaks, stop AI instantly!
+          if (isModelSpeaking && rms > 0.038) {
+            flushAudioBuffer();
+            ws.send(JSON.stringify({ type: 'interrupt', reason: 'auto_voice_barge_in' }));
+          }
+
+          const pcmData = new Int16Array(inputData.length);
+          for (let i = 0; i < inputData.length; i++) {
+            const s = Math.max(-1, Math.min(1, inputData[i]));
+            pcmData[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+          }
+          ws.send(pcmData.buffer);
+        };
+
+        source.connect(processor);
+        processor.connect(micAudioContext.destination);
+        micProcessor = { processor, context: micAudioContext };
+
+        isVoiceModeActive = true;
+        voiceModeBtn.classList.add('active');
+        voiceModeLabel.textContent = 'Voice Mode (Active)';
+        setStatus('listening', 'Listening to you...');
+      } catch (err) {
+        alert('Microphone access denied or error: ' + err.message);
+      }
+    }
+
+    function stopVoiceMode() {
+      if (micStream) {
+        micStream.getTracks().forEach(track => track.stop());
+        micStream = null;
+      }
+      if (micProcessor) {
+        micProcessor.processor.disconnect();
+        micProcessor.context.close();
+        micProcessor = null;
+      }
+      isVoiceModeActive = false;
+      voiceModeBtn.classList.remove('active');
+      voiceModeLabel.textContent = 'Voice Mode (Off)';
+      vuCtx.clearRect(0, 0, vuCanvas.width, vuCanvas.height);
+      if (isConnected) setStatus('connected', 'Connected');
+    }
+
+    function drawVu(rms) {
+      vuCtx.clearRect(0, 0, vuCanvas.width, vuCanvas.height);
+      const normalized = Math.min(1, rms * 4.5);
+      const gradient = vuCtx.createLinearGradient(0, 0, vuCanvas.width, 0);
+      gradient.addColorStop(0, '#38bdf8');
+      gradient.addColorStop(0.7, '#10b981');
+      gradient.addColorStop(1, '#ef4444');
+      vuCtx.fillStyle = gradient;
+      vuCtx.fillRect(0, 0, vuCanvas.width * normalized, vuCanvas.height);
+    }
+
+    // ==========================================
+    // Three.js Interactive 3D WebGL Engine
+    // ==========================================
+    function initThreeJs() {
+      if (threeRenderer) return;
+
+      const container = threeJsContainer;
+      const width = container.clientWidth || 400;
+      const height = container.clientHeight || 320;
+
+      threeScene = new THREE.Scene();
+      threeScene.background = new THREE.Color(0x060911);
+
+      threeCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+      threeCamera.position.set(0, 5, 14);
+
+      threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      threeRenderer.setSize(width, height);
+      threeRenderer.setPixelRatio(window.devicePixelRatio);
+      container.appendChild(threeRenderer.domElement);
+
+      if (window.THREE && THREE.OrbitControls) {
+        threeControls = new THREE.OrbitControls(threeCamera, threeRenderer.domElement);
+        threeControls.enableDamping = true;
+        threeControls.dampingFactor = 0.05;
+      }
+
+      // Lights
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+      threeScene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+      dirLight.position.set(10, 15, 10);
+      threeScene.add(dirLight);
+
+      const purpleLight = new THREE.PointLight(0xa855f7, 1.5, 50);
+      purpleLight.position.set(-10, -5, -10);
+      threeScene.add(purpleLight);
+
+      // Animate Loop
+      function animate() {
+        threeAnimId = requestAnimationFrame(animate);
+        if (threeControls) threeControls.update();
+        if (current3DGroup && current3DGroup.userData.onUpdate) {
+          current3DGroup.userData.onUpdate();
+        }
+        threeRenderer.render(threeScene, threeCamera);
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        if (!threeRenderer || !threeCamera) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        threeCamera.aspect = w / h;
+        threeCamera.updateProjectionMatrix();
+        threeRenderer.setSize(w, h);
+      });
+    }
+
+    // Builds customized 3D models for ANY concept
+    function build3DModelForTopic(topic) {
+      initThreeJs();
+
+      if (current3DGroup) {
+        threeScene.remove(current3DGroup);
+      }
+
+      const group = new THREE.Group();
+      const lower = topic.toLowerCase();
+
+      // 1. 3D PULLEY SYSTEM
+      if (lower.includes('pulley') || lower.includes('effort')) {
+        // Ceiling Mount
+        const mountGeo = new THREE.BoxGeometry(7, 0.3, 2);
+        const mountMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+        const mount = new THREE.Mesh(mountGeo, mountMat);
+        mount.position.y = 4.5;
+        group.add(mount);
+
+        // Fixed Top Pulley Wheel
+        const wheelGeo = new THREE.CylinderGeometry(1.4, 1.4, 0.4, 32);
+        const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.8, roughness: 0.2 });
+        const topWheel = new THREE.Mesh(wheelGeo, wheelMat);
+        topWheel.rotation.x = Math.PI / 2;
+        topWheel.position.set(-1.2, 3.2, 0);
+        group.add(topWheel);
+
+        // Movable Bottom Pulley Wheel
+        const botWheel = new THREE.Mesh(wheelGeo, new THREE.MeshStandardMaterial({ color: 0x9333ea, metalness: 0.8 }));
+        botWheel.rotation.x = Math.PI / 2;
+        botWheel.position.set(0.8, -0.5, 0);
+        group.add(botWheel);
+
+        // Hanging 3D Load Block
+        const loadGeo = new THREE.BoxGeometry(2, 1.8, 1.6);
+        const loadMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.3 });
+        const loadMesh = new THREE.Mesh(loadGeo, loadMat);
+        loadMesh.position.set(0.8, -2.5, 0);
+        group.add(loadMesh);
+
+        // Connecting Hanger Hook
+        const hookGeo = new THREE.CylinderGeometry(0.08, 0.08, 1.2, 16);
+        const hookMesh = new THREE.Mesh(hookGeo, new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        hookMesh.position.set(0.8, -1.3, 0);
+        group.add(hookMesh);
+
+        // 3D Ropes
+        const ropeMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+        const rope1 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 5, 8), ropeMat);
+        rope1.position.set(-2.6, 0.7, 0);
+        group.add(rope1);
+
+        const rope2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.8, 8), ropeMat);
+        rope2.position.set(0.2, 1.4, 0);
+        group.add(rope2);
+
+        const rope3 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 5, 8), ropeMat);
+        rope3.position.set(2.2, 2, 0);
+        group.add(rope3);
+
+        // Smooth 3D animation
+        group.userData.onUpdate = () => {
+          topWheel.rotation.z += 0.02;
+          botWheel.rotation.z -= 0.02;
+        };
+      }
+      // 2. 3D ATOM & ORBITALS
+      // 2. 3D RUTHERFORD GOLD FOIL EXPERIMENT
+      else if (lower.includes('rutherford') || lower.includes('gold foil') || lower.includes('scattering')) {
+        // Emitter Box
+        const emitter = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 2), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8 }));
+        emitter.position.set(-6, 0, 0);
+        group.add(emitter);
+
+        // Gold Foil Film (Center)
+        const foil = new THREE.Mesh(new THREE.BoxGeometry(0.1, 4.5, 4.5), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2, transparent: true, opacity: 0.85 }));
+        foil.position.set(0, 0, 0);
+        group.add(foil);
+
+        // Heavy Gold Nucleus Sphere
+        const auNucleus = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xef4444, emissiveIntensity: 0.4 }));
+        auNucleus.position.set(0, 0, 0);
+        group.add(auNucleus);
+
+        // Circular ZnS Detector Screen Arc
+        const screenArc = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.12, 8, 48, Math.PI * 1.5), new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true }));
+        screenArc.rotation.x = Math.PI / 2;
+        screenArc.position.set(0, 0, 0);
+        group.add(screenArc);
+
+        // Alpha particle beams (streaming particles)
+        const particles = [];
+        for (let i = 0; i < 16; i++) {
+          const p = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          p.userData = {
+            startX: -5,
+            startY: (Math.random() - 0.5) * 1.8,
+            speed: 0.08 + Math.random() * 0.04,
+            deflected: i === 0 || i === 1,
+            severe: i === 0,
+          };
+          p.position.set(p.userData.startX, p.userData.startY, 0);
+          particles.push(p);
+          group.add(p);
+        }
+
+        group.userData.onUpdate = () => {
+          foil.rotation.y += 0.005;
+          particles.forEach(p => {
+            p.position.x += p.userData.speed;
+            if (p.position.x > 0 && p.userData.deflected) {
+              if (p.userData.severe) {
+                p.position.y -= p.userData.speed * 1.8;
+                p.position.x -= p.userData.speed * 0.8;
+              } else {
+                p.position.y += p.userData.speed * 1.2;
+              }
+            }
+            if (p.position.x > 6 || p.position.x < -6 || Math.abs(p.position.y) > 4) {
+              p.position.set(-5, p.userData.startY, (Math.random() - 0.5) * 0.5);
+            }
+          });
+        };
+      }
+      // 3. 3D COVALENT BONDING & MOLECULES (H2O & O2)
+      else if (lower.includes('covalent') || lower.includes('atomicity') || lower.includes('molecule') || lower.includes('bond')) {
+        // Central Oxygen Atom (Red)
+        const oxy = new THREE.Mesh(new THREE.SphereGeometry(1.3, 32, 32), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3, metalness: 0.2 }));
+        oxy.position.set(0, 0.4, 0);
+        group.add(oxy);
+
+        // Hydrogen Atom 1 (White/Cyan)
+        const h1 = new THREE.Mesh(new THREE.SphereGeometry(0.7, 24, 24), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4 }));
+        h1.position.set(-1.8, -0.9, 0);
+        group.add(h1);
+
+        // Hydrogen Atom 2 (White/Cyan)
+        const h2 = new THREE.Mesh(new THREE.SphereGeometry(0.7, 24, 24), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4 }));
+        h2.position.set(1.8, -0.9, 0);
+        group.add(h2);
+
+        // Covalent Bond Connectors (Shared electron cylinders)
+        const bondMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.5 });
+        const bond1 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.8, 16), bondMat);
+        bond1.position.set(-0.9, -0.25, 0);
+        bond1.rotation.z = Math.PI / 3.2;
+        group.add(bond1);
+
+        const bond2 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.8, 16), bondMat);
+        bond2.position.set(0.9, -0.25, 0);
+        bond2.rotation.z = -Math.PI / 3.2;
+        group.add(bond2);
+
+        // Shared electron pair indicators
+        const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+        const e2 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+        group.add(e1);
+        group.add(e2);
+
+        let tMol = 0;
+        group.userData.onUpdate = () => {
+          tMol += 0.02;
+          group.rotation.y += 0.015;
+          group.rotation.x = Math.sin(tMol * 0.7) * 0.15;
+          e1.position.set(-0.9 + Math.cos(tMol * 3) * 0.25, -0.25 + Math.sin(tMol * 3) * 0.25, 0);
+          e2.position.set(0.9 + Math.cos(tMol * 3) * 0.25, -0.25 + Math.sin(tMol * 3) * 0.25, 0);
+        };
+      }
+      // 4. 3D ATOM & ORBITALS
+      else if (lower.includes('atom') || lower.includes('electron') || lower.includes('quantum') || lower.includes('bohr')) {
+        // Dense Nucleus
+        const nucGroup = new THREE.Group();
+        for (let i = 0; i < 14; i++) {
+          const pMat = new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf43f5e : 0x38bdf8, roughness: 0.3 });
+          const pMesh = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), pMat);
+          pMesh.position.set(
+            (Math.random() - 0.5) * 0.9,
+            (Math.random() - 0.5) * 0.9,
+            (Math.random() - 0.5) * 0.9
+          );
+          nucGroup.add(pMesh);
+        }
+        group.add(nucGroup);
+
+        // 3 Orbital Rings & Orbiting Electrons
+        const ringMat1 = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true });
+        const ring1 = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.03, 8, 64), ringMat1);
+        ring1.rotation.x = Math.PI / 3;
+        group.add(ring1);
+
+        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.03, 8, 64), new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true }));
+        ring2.rotation.y = Math.PI / 3;
+        group.add(ring2);
+
+        const eMesh1 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        group.add(eMesh1);
+
+        const eMesh2 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+        group.add(eMesh2);
+
+        let t = 0;
+        group.userData.onUpdate = () => {
+          t += 0.04;
+          eMesh1.position.set(Math.cos(t) * 3.5, Math.sin(t) * 3.5 * Math.sin(Math.PI / 3), Math.sin(t) * 3.5 * Math.cos(Math.PI / 3));
+          eMesh2.position.set(Math.sin(t * 1.2) * 3.5 * Math.cos(Math.PI / 3), Math.cos(t * 1.2) * 3.5, Math.sin(t * 1.2) * 3.5 * Math.sin(Math.PI / 3));
+          nucGroup.rotation.y += 0.01;
+        };
+      }
+      // 3. 3D DNA DOUBLE HELIX
+      else if (lower.includes('dna') || lower.includes('gene') || lower.includes('helix')) {
+        const numRungs = 24;
+        const helixRadius = 2.0;
+        const rungHeight = 0.35;
+        const colors = [0x38bdf8, 0xf43f5e, 0x10b981, 0xa855f7];
+
+        for (let i = 0; i < numRungs; i++) {
+          const angle = i * 0.45;
+          const y = (i - numRungs / 2) * rungHeight;
+          const x1 = Math.cos(angle) * helixRadius;
+          const z1 = Math.sin(angle) * helixRadius;
+          const x2 = -x1;
+          const z2 = -z1;
+
+          // Spheres on strands
+          const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+          s1.position.set(x1, y, z1);
+          group.add(s1);
+
+          const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), new THREE.MeshStandardMaterial({ color: 0x9333ea }));
+          s2.position.set(x2, y, z2);
+          group.add(s2);
+
+          // Connecting base pair cylinder
+          const dist = 2 * helixRadius;
+          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, dist, 8), new THREE.MeshStandardMaterial({ color: colors[i % colors.length] }));
+          bar.position.set(0, y, 0);
+          bar.rotation.z = Math.PI / 2;
+          bar.rotation.y = -angle;
+          group.add(bar);
+        }
+
+        group.userData.onUpdate = () => {
+          group.rotation.y += 0.015;
+        };
+      }
+      // 4. 3D GRAVITY & SPACETIME CURVATURE
+      else if (lower.includes('gravity') || lower.includes('spacetime') || lower.includes('orbit')) {
+        // Warped Wireframe Grid
+        const gridGeo = new THREE.PlaneGeometry(12, 12, 28, 28);
+        const pos = gridGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i);
+          const vy = pos.getY(i);
+          const dist = Math.sqrt(vx * vx + vy * vy);
+          const warp = -2.8 / (1 + dist * 0.7);
+          pos.setZ(i, warp);
+        }
+        gridGeo.computeVertexNormals();
+
+        const gridMat = new THREE.MeshBasicMaterial({ color: 0x1e3a8a, wireframe: true });
+        const gridMesh = new THREE.Mesh(gridGeo, gridMat);
+        gridMesh.rotation.x = -Math.PI / 2.3;
+        gridMesh.position.y = -1;
+        group.add(gridMesh);
+
+        // Central Sun
+        const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 32, 32), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xfbbf24, emissiveIntensity: 0.6 }));
+        sun.position.y = -0.5;
+        group.add(sun);
+
+        // Orbiting Planet
+        const planet = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+        group.add(planet);
+
+        let theta = 0;
+        group.userData.onUpdate = () => {
+          theta += 0.03;
+          planet.position.set(Math.cos(theta) * 4.2, -0.6 + Math.sin(theta) * 0.4, Math.sin(theta) * 3.8);
+          sun.rotation.y += 0.01;
+        };
+      }
+      // 5. GENERAL / ARBITRARY 3D CONCEPTUAL APPARATUS
+      else {
+        // Construct a dynamic 3D multi-node conceptual engine
+        const coreGeo = new THREE.DodecahedronGeometry(1.8, 1);
+        const coreMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.7 });
+        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+        group.add(coreMesh);
+
+        const outerWire = new THREE.Mesh(new THREE.IcosahedronGeometry(3.0, 1), new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true }));
+        group.add(outerWire);
+
+        // Floating Satellite Elements
+        const satellites = [];
+        for (let i = 0; i < 4; i++) {
+          const sat = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x10b981 : 0xfbbf24 }));
+          satellites.push(sat);
+          group.add(sat);
+        }
+
+        let time = 0;
+        group.userData.onUpdate = () => {
+          time += 0.02;
+          coreMesh.rotation.y += 0.01;
+          coreMesh.rotation.x += 0.007;
+          outerWire.rotation.y -= 0.008;
+
+          satellites.forEach((s, idx) => {
+            const offset = (idx * Math.PI) / 2;
+            s.position.set(Math.cos(time + offset) * 3.6, Math.sin((time + offset) * 1.5) * 1.5, Math.sin(time + offset) * 3.6);
+          });
+        };
+      }
+
+      current3DGroup = group;
+      threeScene.add(group);
+
+      if (threeControls) {
+        threeControls.reset();
+      }
+    }
+
+    // Switch between 3D, SVG Diagram, and Web Visual views
+    function setViewMode(mode) {
+      activeViewMode = mode;
+      tab3D.classList.toggle('active', mode === '3d');
+      tabSvg.classList.toggle('active', mode === 'svg');
+      tabWeb.classList.toggle('active', mode === 'web');
+
+      threeJsContainer.style.display = mode === '3d' ? 'block' : 'none';
+      svgDiagramArea.style.display = mode === 'svg' ? 'flex' : 'none';
+      webRefArea.style.display = mode === 'web' ? 'flex' : 'none';
+
+      if (mode === '3d' && threeRenderer && threeCamera) {
+        const w = threeJsContainer.clientWidth;
+        const h = threeJsContainer.clientHeight;
+        threeCamera.aspect = w / h;
+        threeCamera.updateProjectionMatrix();
+        threeRenderer.setSize(w, h);
+      }
+    }
+
+    tab3D.addEventListener('click', () => setViewMode('3d'));
+    tabSvg.addEventListener('click', () => setViewMode('svg'));
+    tabWeb.addEventListener('click', () => setViewMode('web'));
+
+    // Renders complete visual package (3D model + SVG schematic + Internet diagram)
+    async function renderVisualPackage(data) {
+      currentVisualData = data;
+
+      // 1. Activate Stage
+      stagePlaceholder.style.display = 'none';
+      stageActiveBox.style.display = 'flex';
+
+      // 2. Build Interactive 3D Model
+      build3DModelForTopic(data.topic || 'science');
+
+      // 3. Render SVG Schematic Diagram
+      let svg = data.svg;
+      if (!svg && data.topic) {
+        try {
+          const res = await fetch(`/api/diagram?topic=${encodeURIComponent(data.topic)}`);
+          if (res.ok) {
+            const fetched = await res.json();
+            svg = fetched.svg;
+            data.title = fetched.title || data.title;
+            data.formula = fetched.formula || data.formula;
+            data.description = fetched.description || data.description;
+            data.web_diagram_url = fetched.web_diagram_url || data.web_diagram_url;
+            data.interactive_simulation = fetched.interactive_simulation || data.interactive_simulation;
+          }
+        } catch (e) {
+          console.warn('API fetch error:', e);
+        }
+      }
+      svgDiagramArea.innerHTML = svg || '<div style="color: #94a3b8;">Schematic ready.</div>';
+
+      // 4. Render Web Visual / Internet Simulation
+      webRefArea.innerHTML = '';
+      if (data.interactive_simulation && data.interactive_simulation.embed_url) {
+        const iframe = document.createElement('iframe');
+        iframe.src = data.interactive_simulation.embed_url;
+        iframe.allow = 'autoplay; fullscreen';
+        webRefArea.appendChild(iframe);
+      } else if (data.web_diagram_url) {
+        const img = document.createElement('img');
+        img.src = data.web_diagram_url;
+        img.alt = data.title;
+        img.loading = 'lazy';
+        webRefArea.appendChild(img);
+      } else {
+        webRefArea.innerHTML = `
+          <div style="text-align: center; color: #94a3b8; font-size: 0.85rem; padding: 2rem;">
+            <div>🌐 Verified online schematic lookup in progress for "${escapeHtml(data.topic)}"...</div>
+            <div style="margin-top: 0.5rem; font-size: 0.75rem; color: #64748b;">(Check the 3D Interactive or Schematic view)</div>
+          </div>
+        `;
+      }
+
+      // 5. Update Description & Formula
+      const title = data.title || `Concept: ${data.topic}`;
+      const formula = data.formula ? ` | ${data.formula}` : '';
+      stageInfo.innerHTML = `<strong>${escapeHtml(title)}</strong>${escapeHtml(formula)}<br><span style="color: #94a3b8; font-size: 0.8rem;">${escapeHtml(data.description || '')}</span>`;
+
+      // Prioritize showing Schematic Diagram so student sees their requested diagram immediately!
+      if (data.svg) {
+        setViewMode('svg');
+      } else {
+        setViewMode('3d');
+      }
+
+      if (data.interactive_simulation) {
+        tabWeb.innerHTML = '🌐 PhET Simulation <span style="font-size: 0.65rem; background: #10b981; color: #fff; padding: 1px 4px; border-radius: 4px;">Live</span>';
+      } else {
+        tabWeb.textContent = '🌐 Web Visual';
+      }
+    }
+
+    function dismissVisual() {
+      stageActiveBox.style.display = 'none';
+      stagePlaceholder.style.display = 'flex';
+      if (current3DGroup) {
+        threeScene.remove(current3DGroup);
+        current3DGroup = null;
+      }
+    }
+
+    closeStageBtn.addEventListener('click', dismissVisual);
+
+    customDiagramBtn.addEventListener('click', async () => {
+      const topic = customDiagramInput.value.trim();
+      if (!topic) return;
+      customDiagramBtn.disabled = true;
+      customDiagramBtn.textContent = 'Searching...';
+      try {
+        const res = await fetch(`/api/diagram?topic=${encodeURIComponent(topic)}`);
+        if (res.ok) {
+          const data = await res.json();
+          renderVisualPackage(data);
+        }
+      } catch (e) {
+        alert('Failed to load visual: ' + e.message);
+      } finally {
+        customDiagramBtn.disabled = false;
+        customDiagramBtn.textContent = 'Visualize';
+        customDiagramInput.value = '';
+      }
+    });
+
+    customDiagramInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') customDiagramBtn.click();
+    });
+
+    connectBtn.addEventListener('click', () => {
+      if (isConnected) {
+        if (ws) ws.close();
+        handleDisconnect();
+      } else {
+        connectWebSocket();
+      }
+    });
+
+    voiceModeBtn.addEventListener('click', toggleVoiceMode);
+
+    sendBtn.addEventListener('click', sendQuestion);
+    textPrompt.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendQuestion();
+    });
+
+    function sendQuestion() {
+      const q = textPrompt.value.trim();
+      if (!q || !ws || ws.readyState !== WebSocket.OPEN) return;
+
+      appendMessage('user', q);
+      ws.send(JSON.stringify({ type: 'text', text: q }));
+      textPrompt.value = '';
+    }
+  </script>
+</body>
+</html>
